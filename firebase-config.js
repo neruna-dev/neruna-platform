@@ -28,7 +28,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDWyl8YKQPycjmjRlk95I40Y1bHL4hdLk",
+  apiKey: "AIzaSyDWyl8YKQPycjmjRlk95I40Y1bHL4hdLkQ",
   authDomain: "neruna-b6b94.firebaseapp.com",
   projectId: "neruna-b6b94",
   storageBucket: "neruna-b6b94.firebasestorage.app",
