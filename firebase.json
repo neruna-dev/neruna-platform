@@ -6,11 +6,45 @@
       "firestore.rules",
       "storage.rules",
       "README.md",
+      "README.txt",
       ".github/**",
       "**/.*",
       "**/node_modules/**"
     ],
-    "cleanUrls": false
+    "cleanUrls": false,
+    "rewrites": [
+      {
+        "source": "/app/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/*/order",
+        "destination": "/order.html"
+      },
+      {
+        "source": "/katalog",
+        "destination": "/katalog.html"
+      },
+      {
+        "source": "/order",
+        "destination": "/order.html"
+      },
+      {
+        "source": "/*",
+        "destination": "/katalog.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
   },
   "firestore": {
     "rules": "firestore.rules"
