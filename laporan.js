@@ -46,6 +46,8 @@ function renderNotaHTML(data, ps) {
 
 function renderAll() {
     const data = getData();
+    if (typeof terapkanTemaUsaha === 'function') terapkanTemaUsaha();
+    if (typeof renderPengaturanAkun === 'function') renderPengaturanAkun();
     const namaUsaha = data.namaUsaha || 'NERUNA';
 
     const orderKatalog = document.getElementById('order-katalog-list');
@@ -184,8 +186,7 @@ function renderAll() {
                 }).join('');
             }
         }
-
-        const notaWrap = document.getElementById('order-nota-panel');
+const notaWrap = document.getElementById('order-nota-panel');
         if (notaWrap) {
             const psNota = data.pesanan.find(p => p.id === notaAktifId && p.lunas);
             notaWrap.innerHTML = psNota ? renderNotaHTML(data, psNota) : '';
@@ -438,8 +439,7 @@ function renderAll() {
             </tr>
         `;
     });
-
-    const tbodyPesanan = document.getElementById('tabel-pesanan-masuk');
+const tbodyPesanan = document.getElementById('tabel-pesanan-masuk');
     tbodyPesanan.innerHTML = '';
     data.pesanan.forEach(ps => {
         const ringkas = ps.items.map(i => `${i.nama} x${i.qty}${i.note ? ` (${i.note})` : ''}`).join(', ');
