@@ -1,4 +1,3 @@
-
 // ======================================================
 // NERUNA — FIREBASE CLIENT FOUNDATION
 // File: js/firebase-config.js
@@ -351,7 +350,6 @@ export async function daftarFirebase({
 // ======================================================
 // 9. LOGIN PEMILIK UMKM
 // ======================================================
-
 export async function loginFirebase({
   email,
   password
@@ -915,7 +913,6 @@ export function pantauPesananPelanggan(
 // ======================================================
 // 17. KONFIRMASI PEMBAYARAN
 // ======================================================
-
 export async function konfirmasiLunasPesanan(
   umkmUid,
   orderId
