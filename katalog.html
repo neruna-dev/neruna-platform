@@ -1,768 +1,683 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NERUNA — Katalog Penjual & Pesanan</title>
+    <title>NERUNA — Katalog UMKM</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         :root {
-            --bg-cream: #FDF8F5;
-            --card-bg: #FFFDFB;
-            --maroon: #640a0a;
-            --rose-plum: #6a3742;
-            --soft-rose: #F7E8EA;
-            --ink: #2A1619;
+            --bg-cream: #FAF4EB;
+            --bg-soft: #F3EAD9;
+            --card-bg: #FFFDF8;
+            --primary: #3B261D;
+            --secondary: #B95B34;
+            --btn-bg: #3B261D;
+            --btn-text: #FFFDF8;
+            --sage-soft: #E6EFDC;
+            --butter-soft: #FDF5D7;
+            --lavender-soft: #D8D4EB;
+            --sky-soft: #EAF2F6;
+            --blush-soft: #FBEFEA;
+            --ink: #2E1E17;
+            --muted: #6F5A50;
+            --border: rgba(59, 38, 29, 0.13);
         }
+
+        * { box-sizing: border-box; }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-cream);
             color: var(--ink);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
         }
-        .font-editorial { font-family: 'Cormorant Garamond', serif; }
-        .soft-card {
+        .font-display { font-family: 'Fraunces', serif; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .surface-card {
             background-color: var(--card-bg);
-            border: 1px solid rgba(100, 10, 10, 0.14);
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            border: 1px solid var(--border);
         }
-        .soft-card:hover { box-shadow: 0 12px 26px -14px rgba(100, 10, 10, 0.18); }
-        .btn-press { transition: transform 0.15s ease, background-color 0.2s ease; }
-        .btn-press:active { transform: scale(0.96); }
+        .btn-primary {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-outline {
+            background-color: var(--card-bg);
+            color: var(--primary);
+            border: 1px solid var(--border);
+            transition: background-color 0.18s ease;
+        }
+        .btn-outline:hover { background-color: var(--bg-soft); }
+
+        .text-brand { color: var(--primary); }
+        .text-accent { color: var(--secondary); }
+        .text-muted { color: var(--muted); }
+        .border-brand { border-color: var(--border); }
+        .bg-brand { background-color: var(--primary); color: #FFFDF8; }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.04);
+        }
+        .product-img {
+            transition: transform 0.35s ease;
+        }
+
+        .cat-pill {
+            padding: 0.45rem 0.95rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background-color: var(--card-bg);
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .cat-pill:hover { background-color: var(--bg-soft); color: var(--primary); }
+        .cat-pill.is-active {
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            border-color: var(--btn-bg);
+        }
+
+        .scallop-wave {
+            display: block;
+            width: 100%;
+            height: 24px;
+            line-height: 0;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        #toast-container {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: min(92vw, 360px);
+        }
+        .toast-item {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--ink);
+            box-shadow: 0 8px 22px -12px rgba(59, 38, 29, 0.25);
+        }
+        .toast-success { background: #E9F3E1; border-color: #9BB883; color: #2D4A22; }
+        .toast-info { background: #EAF2F6; border-color: #A4C0D0; color: #24485A; }
+        .toast-error { background: #FCE8E6; border-color: #DFA19B; color: #7C241C; }
     </style>
-<style id="neruna-katalog-theme">
-:root{--brand-primary:#263b63;--brand-secondary:#52698f;--brand-accent:#d7a85b;--brand-page:#f5f7fb;--brand-card:#fff}
-body{background:var(--brand-page);color:#17243b}
-.soft-card{background:var(--brand-card);border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(24,42,70,.05)}
-.katalog-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;min-height:230px;background:linear-gradient(115deg,var(--brand-primary),var(--brand-secondary));color:white}
-.katalog-hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,rgba(9,20,38,.82),rgba(9,20,38,.24)),var(--katalog-hero-image,none);background-size:cover;background-position:center}
-.katalog-hero h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.08;letter-spacing:-.04em}
-.katalog-logo{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:16px;padding:5px}
-#umkm-auth-gate{background:linear-gradient(135deg,#edf2f8,#f8fafc)!important}
-#umkm-auth-gate>.soft-card{max-width:960px!important;display:grid;grid-template-columns:1fr 1fr;gap:0!important;padding:0!important;overflow:hidden;border:0;box-shadow:0 24px 70px rgba(22,42,72,.14)}
-#umkm-auth-gate>.soft-card:before{content:"Kelola usaha dengan lebih terarah";display:flex;align-items:flex-end;padding:42px;color:#fff;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;line-height:1.1;min-height:560px;background:linear-gradient(0deg,rgba(15,31,55,.82),rgba(15,31,55,.12)),url('https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=85') center/cover}
-#umkm-auth-gate>.soft-card>div{margin:28px}
-@media(max-width:700px){#umkm-auth-gate>.soft-card{grid-template-columns:1fr}#umkm-auth-gate>.soft-card:before{min-height:180px;padding:24px}.katalog-hero{min-height:205px;border-radius:20px}}
-</style>
 </head>
-<body class="min-h-screen">
-    <section id="umkm-auth-gate" class="min-h-screen flex items-center justify-center p-6 text-xs">
-        <div class="soft-card rounded-3xl p-7 max-w-md w-full space-y-4">
-            <div class="text-center space-y-1">
-                <span class="inline-block px-3 py-1 rounded-full bg-[#F7E8EA] text-[#640a0a] font-bold text-[10px] uppercase tracking-wider">
-                    NERUNA • Portal UMKM
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAVBAR SEDERHANA & RESPONSIF -->
+    <header class="sticky top-0 z-30 border-b border-brand bg-[var(--bg-cream)]/95 backdrop-blur">
+        <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-3">
+            <a href="#top" class="flex items-center gap-2.5 min-w-0">
+                <span id="nav-logo-wrap" class="w-9 h-9 rounded-full bg-brand font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                    N
                 </span>
-                <h1 class="font-editorial text-3xl font-bold text-[#640a0a]">Akses Akun Usaha</h1>
-                <p class="text-[#6a3742]">Daftar pakai email, klik tautan verifikasi dari email, lalu login untuk membuka pembukuan.</p>
-            </div>
+                <div class="min-w-0 leading-tight">
+                    <span id="nav-brand-name" class="font-display font-bold text-lg sm:text-xl text-brand block truncate">NERUNA</span>
+                    <span id="nav-brand-sub" class="text-[10px] uppercase tracking-widest text-muted font-bold block -mt-0.5">Katalog UMKM</span>
+                </div>
+            </a>
 
-            <div class="grid grid-cols-3 gap-1.5 bg-[#FDF8F5] p-1 rounded-2xl border border-[#640a0a]/15 font-bold">
-                <button type="button" id="tab-auth-login" onclick="setModeGerbang('login')" class="py-2 rounded-xl bg-[#640a0a] text-white transition">Login</button>
-                <button type="button" id="tab-auth-daftar" onclick="setModeGerbang('daftar')" class="py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a] transition">Daftar</button>
-                <button type="button" id="tab-auth-verifikasi" onclick="setModeGerbang('verifikasi')" class="py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a] transition">Verifikasi</button>
-            </div>
+            <nav class="hidden md:flex items-center gap-6 text-xs font-bold text-muted">
+                <a href="#top" class="hover:text-brand transition">Beranda</a>
+                <a href="#koleksi" class="hover:text-brand transition">Produk</a>
+                <a href="#tentang-toko" class="hover:text-brand transition">Tentang Toko</a>
+            </nav>
 
-            <div id="panel-auth-login">
-                <form onsubmit="loginPortalUmkm(event)" class="space-y-3">
-                    <div>
-                        <label class="block font-bold mb-1">Email Usaha</label>
-                        <input type="email" id="umkm-login-email" required placeholder="nama-usaha@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Password</label>
-                        <input type="password" id="umkm-login-password" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <p id="umkm-login-error" class="hidden text-rose-700 font-semibold text-[11px]"></p>
-                    <button type="submit" class="w-full py-2.5 rounded-full bg-[#640a0a] text-white font-extrabold hover:bg-[#6a3742] btn-press">Login</button>
-                </form>
-            </div>
-
-            <div id="panel-auth-daftar" class="hidden">
-                <form id="form-daftar-umkm" onsubmit="daftarAkunUmkm(event)" class="space-y-3">
-                    <div>
-                        <label class="block font-bold mb-1">Nama Usaha / UMKM</label>
-                        <input type="text" id="daftar-nama-usaha" required placeholder="Contoh: Neruna Kitchen" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Email Aktif</label>
-                        <input type="email" id="daftar-email" required placeholder="contoh@email.com" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Buat Password (min. 6 karakter)</label>
-                        <input type="password" id="daftar-password" required minlength="6" placeholder="Buat password..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Konfirmasi Password</label>
-                        <input type="password" id="daftar-konfirmasi" required minlength="6" placeholder="Ulangi password..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#640a0a]/25">
-                    </div>
-                    <p id="daftar-error" class="hidden text-rose-700 font-semibold text-[11px]"></p>
-                    <button type="submit" class="w-full py-2.5 rounded-full bg-[#640a0a] text-white font-extrabold hover:bg-[#6a3742] btn-press">Daftar &amp; Kirim Tautan Verifikasi</button>
-                </form>
-            </div>
-
-            <div id="panel-auth-verifikasi" class="hidden">
-                <form onsubmit="verifikasiKodeEmail(event)" class="space-y-3 bg-[#FDF8F5] p-4 rounded-2xl border border-[#640a0a]/15">
-                    <p class="text-[#6a3742] leading-relaxed">
-                        Tautan verifikasi telah dikirim ke: <strong id="verif-email-tujuan" class="text-[#640a0a]">-</strong>. Buka email dan klik tautan verifikasinya (cek juga folder <strong>Spam</strong>).
-                    </p>
-                    <p id="verif-error" class="hidden text-rose-700 font-semibold text-[11px]"></p>
-                    <button type="submit" class="w-full py-2.5 rounded-full bg-[#640a0a] text-white font-extrabold hover:bg-[#6a3742] btn-press">Saya Sudah Klik Tautan &amp; Aktifkan Akun</button>
-                    <button type="button" onclick="kirimUlangKodeVerifikasi()" class="w-full py-1.5 text-[11px] font-bold text-[#6a3742] hover:underline">Kirim Ulang Tautan ke Email</button>
-                </form>
+            <div class="flex items-center gap-2">
+                <a id="nav-link-akun" href="index.html#portal-masuk" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full btn-outline text-xs font-bold">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i> Akun
+                </a>
+                <a id="nav-link-order" href="order.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full btn-primary text-xs font-bold">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                    <span>Keranjang</span>
+                    <span id="nav-cart-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] tabular-nums">0</span>
+                </a>
             </div>
         </div>
+    </header>
+
+    <!-- MODE 1: DIREKTORI TOKO (jika dibuka tanpa parameter/slug UMKM) -->
+    <section id="view-direktori" class="hidden flex-1 max-w-6xl w-full mx-auto px-5 md:px-8 py-12 space-y-8">
+        <div class="surface-card rounded-3xl p-7 sm:p-10 bg-[#FDF5D7]/70 flex flex-wrap justify-between items-center gap-6">
+            <div class="space-y-2 max-w-xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-white border border-brand text-[10px] font-bold uppercase tracking-wider text-accent">
+                    Direktori Katalog NERUNA
+                </span>
+                <h1 class="font-display font-bold text-3xl sm:text-4xl text-brand leading-tight">
+                    Jelajahi produk pilihan dari berbagai UMKM.
+                </h1>
+                <p class="text-xs sm:text-sm text-muted">
+                    Pilih salah satu toko di bawah ini untuk melihat katalog lengkap, stok terkini, dan langsung memesan.
+                </p>
+            </div>
+            <div class="w-full sm:w-72 relative">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="cari-toko-direktori" oninput="renderDirektoriToko()" placeholder="Cari nama toko..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-white border border-brand text-xs focus:outline-none">
+            </div>
+        </div>
+
+        <div id="grid-direktori-toko" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <div id="umkm-protected-content" class="hidden">
-        <header class="sticky top-0 z-20 bg-[#FDF8F5]/95 backdrop-blur border-b border-[#640a0a]/15">
-            <div class="max-w-6xl mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-4">
-                <div class="flex items-center gap-3">
-                    <button type="button" onclick="toggleMenuKatalog()" aria-label="Buka menu navigasi" class="w-10 h-10 rounded-xl bg-[#F7E8EA] text-[#640a0a] border border-[#640a0a]/20 flex items-center justify-center font-bold shrink-0">
-                        &#9776;
-                    </button>
-                    <div>
-                        <span class="text-[10px] uppercase tracking-widest font-bold text-[#6a3742]">NERUNA • Katalog Penjual</span>
-                        <p id="katalog-nama-usaha" class="font-editorial italic text-2xl md:text-3xl font-bold text-[#640a0a] leading-none mt-0.5">
-                            NERUNA
-                        </p>
+    <!-- MODE 2: KATALOG TOKO SPESIFIK UMKM (Desain Editorial Pastel ala Referensi) -->
+    <main id="view-toko" class="hidden flex-1">
+        <!-- Alert jika toko tidak ditemukan -->
+        <div id="toko-alert" class="hidden max-w-6xl mx-auto px-5 md:px-8 pt-6">
+            <div class="p-4 rounded-2xl bg-[#FCE8E6] border border-[#DFA19B] text-[#7C241C] text-xs font-semibold"></div>
+        </div>
+
+        <!-- HERO BANNER BESAR -->
+        <section id="top" class="max-w-6xl mx-auto px-5 md:px-8 pt-8 pb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-5">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDF5D7] border border-brand text-[11px] font-bold uppercase tracking-wider text-brand">
+                        <span class="w-2 h-2 rounded-full bg-[var(--secondary)]"></span>
+                        Etalase Resmi Toko
+                    </span>
+                    <h1 id="hero-toko-judul" class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.06] text-brand tracking-tight">
+                        Katalog Toko
+                    </h1>
+                    <p id="hero-toko-desc" class="text-sm sm:text-base text-muted leading-relaxed max-w-lg">
+                        Produk pilihan dibuat dengan bahan berkualitas dan siap dikirim atau diambil langsung di toko.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#koleksi" class="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-primary text-xs sm:text-sm font-bold">
+                            Lihat Koleksi <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                        <a id="hero-btn-order" href="order.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-full btn-outline text-xs sm:text-sm font-bold">
+                            Pesan Sekarang <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-                    <a id="link-order-pelanggan" href="order.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full bg-[#F7E8EA] text-[#640a0a] border border-[#640a0a]/20 hover:bg-[#640a0a] hover:text-white transition">
-                        Buka Link Pesan Pelanggan
+
+                <!-- Banner Visual Besar -->
+                <div class="lg:col-span-6">
+                    <div id="hero-banner-frame" class="relative rounded-[2rem] overflow-hidden border border-brand bg-[#E6EFDC] aspect-[4/3] flex items-center justify-center">
+                        <img id="hero-banner-img" src="" alt="Banner Toko" class="hidden w-full h-full object-cover">
+                        <div id="hero-banner-fallback" class="p-8 text-center space-y-3">
+                            <div id="hero-fallback-logo" class="w-20 h-20 mx-auto rounded-3xl bg-brand font-display font-bold text-3xl flex items-center justify-center overflow-hidden">N</div>
+                            <p id="hero-fallback-name" class="font-display font-bold text-2xl text-brand">NERUNA</p>
+                            <p class="text-xs text-muted max-w-xs mx-auto">Pesan langsung dari katalog, stok tersinkron otomatis dengan dapur &amp; kasir toko.</p>
+                        </div>
+                        <span class="absolute bottom-4 right-4 px-3.5 py-1.5 rounded-full bg-[#FDF5D7] border border-brand text-[11px] font-bold text-brand">
+                            Stok Real-Time
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scallop Wave + Pastel Feature Strip -->
+        <svg class="scallop-wave text-[#D8D4EB]" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,26 L0,13 Q25,0 50,13 T100,13 T150,13 T200,13 T250,13 T300,13 T350,13 T400,13 T450,13 T500,13 T550,13 T600,13 T650,13 T700,13 T750,13 T800,13 T850,13 T900,13 T950,13 T1000,13 T1050,13 T1100,13 T1150,13 T1200,13 L1200,26 Z" fill="currentColor"/>
+        </svg>
+        <div class="bg-[#D8D4EB]/85 border-b border-brand">
+            <div class="max-w-6xl mx-auto px-5 md:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-bold text-brand">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#FFFDF8] border border-brand flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                    <span>Tanpa Wajib Login</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#FFFDF8] border border-brand flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+                    <span>Stok Terverifikasi</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#FFFDF8] border border-brand flex items-center justify-center shrink-0"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
+                    <span>QRIS, Transfer &amp; Cash</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#FFFDF8] border border-brand flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-4 h-4"></i></span>
+                    <span>Ambil Sendiri / Antar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLEKSI PRODUK (Foto Produk Menjadi Fokus) -->
+        <section id="koleksi" class="bg-[#FFFDF8] border-b border-brand py-14">
+            <div class="max-w-6xl mx-auto px-5 md:px-8 space-y-7">
+                <div class="flex flex-wrap justify-between items-end gap-4">
+                    <div class="space-y-1">
+                        <p class="text-[11px] uppercase tracking-widest font-bold text-accent">Koleksi Kami</p>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-brand">Pilih Produk Favoritmu</h2>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="cari-produk-katalog" oninput="renderProdukKatalog()" placeholder="Cari produk..." class="w-full pl-9 pr-4 py-2 rounded-full bg-[#FAF4EB] border border-brand text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Filter Kategori -->
+                <div id="kategori-filter-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <!-- Grid Kartu Produk -->
+                <div id="grid-produk-katalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- TENTANG TOKO & INFO KONTAK -->
+        <section id="tentang-toko" class="bg-[#F3EAD9] py-14">
+            <div class="max-w-6xl mx-auto px-5 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 surface-card rounded-3xl p-7 space-y-3">
+                    <p class="text-[11px] uppercase tracking-widest font-bold text-accent">Tentang Toko</p>
+                    <h3 id="tentang-nama-toko" class="font-display font-bold text-2xl sm:text-3xl text-brand">NERUNA UMKM</h3>
+                    <p id="tentang-deskripsi-toko" class="text-xs sm:text-sm text-muted leading-relaxed">
+                        Kami menyiapkan setiap pesanan dengan penuh perhatian. Terima kasih telah mendukung produk UMKM lokal.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                        <div class="p-3 rounded-2xl bg-[#FAF4EB] border border-brand">
+                            <p class="text-[10px] font-bold uppercase text-muted">Alamat</p>
+                            <p id="info-alamat-toko" class="font-semibold text-brand mt-0.5">-</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#FAF4EB] border border-brand">
+                            <p class="text-[10px] font-bold uppercase text-muted">Jam Buka</p>
+                            <p id="info-jam-toko" class="font-semibold text-brand mt-0.5">-</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#FAF4EB] border border-brand">
+                            <p class="text-[10px] font-bold uppercase text-muted">Kontak</p>
+                            <p id="info-telp-toko" class="font-semibold text-brand mt-0.5">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 rounded-3xl p-7 bg-[#E6EFDC] border border-brand space-y-4">
+                    <h4 class="font-display font-bold text-2xl text-brand">Siap memesan?</h4>
+                    <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                        Lihat ringkasan keranjang, hitung ongkos kirim otomatis, dan selesaikan pembayaran lewat QRIS, transfer bank, atau cash.
+                    </p>
+                    <a id="cta-order-bawah" href="order.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-primary text-xs font-bold">
+                        Lanjut ke Halaman Pemesanan <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
-                    <button type="button" onclick="salinLinkOrderUmkm()" class="px-3.5 py-2 rounded-full bg-white text-[#640a0a] border border-[#640a0a]/20 hover:bg-[#F7E8EA] transition">
-                        Salin Link Order
-                    </button>
-                    <a href="index.html" class="px-3.5 py-2 rounded-full bg-[#640a0a] text-white hover:bg-[#6a3742] btn-press transition">
-                        Pencatatan & Laporan
-                    </a>
-                    <button onclick="kunciPortalUmkm()" class="px-3.5 py-2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
-                        Keluar
-                    </button>
                 </div>
             </div>
+        </section>
+    </main>
 
-            <div class="max-w-6xl mx-auto px-6 pb-3">
-                <div class="px-4 py-2 rounded-xl bg-[#FFFDFB] border border-[#640a0a]/15 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span class="font-bold text-[#6a3742]">Link Pesanan Otomatis UMKM:</span>
-                    <code id="teks-link-order-umkm" class="font-bold text-[#640a0a] break-all">order.html</code>
-                </div>
+    <!-- FLOATING CART BAR (Muncul jika ada item di keranjang) -->
+    <div id="floating-cart-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-xl">
+        <div class="rounded-full bg-[var(--primary)] text-white px-5 py-3 flex items-center justify-between gap-4 shadow-lg">
+            <div class="text-xs">
+                <span id="float-cart-qty" class="font-extrabold">0 item</span>
+                <span class="opacity-75 mx-1.5">•</span>
+                <span id="float-cart-total" class="font-extrabold tabular-nums">Rp 0</span>
             </div>
-
-            <div id="menu-katalog-panel" class="hidden max-w-6xl mx-auto px-6 pb-4">
-                <div class="flex flex-wrap gap-2 bg-[#FDF8F5] p-2.5 rounded-2xl border border-[#640a0a]/15 text-xs font-bold">
-                    <button type="button" id="btn-bagian-ringkasan" onclick="bukaBagianKatalog('ringkasan')" class="px-4 py-2 rounded-xl bg-[#640a0a] text-white">
-                        Ringkasan & Pesanan
-                    </button>
-                    <button type="button" id="btn-bagian-menu" onclick="bukaBagianKatalog('menu')" class="px-4 py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a]">
-                        Kelola Menu
-                    </button>
-                    <button type="button" id="btn-bagian-bayar" onclick="bukaBagianKatalog('bayar')" class="px-4 py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a]">
-                        QRIS & Rekening
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <main class="max-w-6xl mx-auto px-6 py-7 space-y-6 text-xs">
-            <section id="katalog-brand-hero" class="katalog-hero shadow-lg">
-              <div class="relative z-10 p-8 md:p-10 max-w-3xl space-y-3">
-                <div class="flex items-center gap-3"><img id="katalog-brand-logo" class="katalog-logo hidden" alt="Logo usaha"><span class="px-3 py-1 rounded-full bg-white/15 border border-white/30 text-[10px] font-bold uppercase tracking-widest">Katalog usaha</span></div>
-                <h1 id="katalog-hero-title" class="font-extrabold">Kelola pesanan dan katalog usahamu</h1>
-                <p id="katalog-hero-description" class="text-sm md:text-base text-white/90 max-w-2xl">Atur produk, pantau pesanan pelanggan, dan kelola pembayaran dalam satu tempat.</p>
-              </div>
-            </section>
-            <div id="bagian-katalog-ringkasan" class="katalog-bagian space-y-6">
-                <div class="soft-card rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h1 class="font-editorial text-2xl md:text-3xl font-bold text-[#640a0a]">Katalog Penjual & Ringkasan Pesanan</h1>
-                        <p class="text-[#6a3742]">Pantau pesanan masuk, cek bukti pembayaran pembeli, dan konfirmasi lunas sebelum nota terbit.</p>
-                    </div>
-                    <div class="flex items-center gap-2 bg-[#FDF8F5] border border-[#640a0a]/20 rounded-full px-4 py-2">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-[#640a0a]"></i>
-                        <input type="text" id="katalog-nama-input" onchange="simpanNamaUsahaKatalog('katalog-nama-input')" placeholder="Nama brand / usaha..." class="font-bold text-[#640a0a] bg-transparent focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="soft-card p-4 rounded-2xl">
-                        <p class="text-[10px] font-bold uppercase text-[#6a3742]">Total Pesanan</p>
-                        <p id="katalog-stat-total" class="text-2xl font-extrabold text-[#640a0a] mt-1 tabular-nums">0</p>
-                    </div>
-                    <div class="soft-card p-4 rounded-2xl bg-[#F7E8EA]/50">
-                        <p class="text-[10px] font-bold uppercase text-[#6a3742]">Menunggu Konfirmasi</p>
-                        <p id="katalog-stat-menunggu" class="text-2xl font-extrabold text-amber-800 mt-1 tabular-nums">0</p>
-                    </div>
-                    <div class="soft-card p-4 rounded-2xl">
-                        <p class="text-[10px] font-bold uppercase text-[#6a3742]">Pesanan Lunas</p>
-                        <p id="katalog-stat-lunas" class="text-2xl font-extrabold text-emerald-800 mt-1 tabular-nums">0</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#640a0a] text-white">
-                        <p class="text-[10px] font-bold uppercase text-[#F7E8EA]">Omzet Lunas</p>
-                        <p id="katalog-stat-omzet" class="text-lg font-extrabold mt-1 tabular-nums">Rp 0</p>
-                    </div>
-                </div>
-
-                <div class="soft-card rounded-2xl overflow-hidden">
-                    <div class="px-5 py-3.5 bg-[#F7E8EA]/60 border-b border-[#640a0a]/15 flex justify-between items-center">
-                        <h2 class="font-editorial text-xl font-bold text-[#640a0a]">Pesanan Masuk & Verifikasi Pembayaran</h2>
-                        <a href="index.html" class="text-[11px] font-bold text-[#640a0a] hover:underline">Buka Pencatatan Lengkap →</a>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left">
-                            <thead class="bg-[#FDF8F5] text-[#6a3742] border-b border-[#640a0a]/15">
-                                <tr>
-                                    <th class="px-4 py-2.5">Kode & Unik</th>
-                                    <th class="px-4 py-2.5">Pembeli, Item & Bukti Bayar</th>
-                                    <th class="px-4 py-2.5 text-right">Total</th>
-                                    <th class="px-4 py-2.5 text-center">Status</th>
-                                    <th class="px-4 py-2.5 text-center">Aksi Penjual</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabel-pesanan-katalog" class="divide-y divide-[#640a0a]/10"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="bagian-katalog-bayar" class="katalog-bagian hidden space-y-6">
-                <form onsubmit="simpanInfoPembayaranKatalog(event)" class="soft-card rounded-2xl p-5 space-y-3 max-w-2xl">
-                    <h2 class="font-editorial text-xl font-bold text-[#640a0a]">Pengaturan QRIS & Rekening</h2>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block font-bold mb-1">Nama Bank</label>
-                            <input type="text" id="bayar-bank-nama" placeholder="BCA / BRI / Mandiri" class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#640a0a]/20">
-                        </div>
-                        <div>
-                            <label class="block font-bold mb-1">No. Rekening</label>
-                            <input type="text" id="bayar-bank-rek" placeholder="1234567890" class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#640a0a]/20">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Atas Nama Rekening</label>
-                        <input type="text" id="bayar-bank-an" placeholder="Nama pemilik rekening" class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#640a0a]/20">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Label QRIS</label>
-                        <input type="text" id="bayar-qris-label" placeholder="QRIS NERUNA OFFICIAL" class="w-full px-3 py-1.5 rounded-xl bg-white border border-[#640a0a]/20">
-                    </div>
-                    <div>
-                        <label class="block font-bold mb-1">Upload Gambar QRIS</label>
-                        <input type="file" accept="image/*" onchange="prosesFotoQris(event)" class="w-full px-2 py-1 rounded-xl bg-[#FDF8F5] border border-[#640a0a]/20">
-                    </div>
-                    <button type="submit" class="w-full py-2 rounded-full bg-[#640a0a] text-white font-bold hover:bg-[#6a3742]">Simpan Info Pembayaran & Sinkronkan</button>
-                </form>
-            </div>
-
-            <div id="bagian-katalog-menu" class="katalog-bagian hidden space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="soft-card rounded-2xl p-5 space-y-3">
-                        <h2 class="font-editorial text-2xl font-bold text-[#640a0a]">Tambah Menu Baru</h2>
-                        <div class="space-y-3 pt-1">
-                            <div>
-                                <label class="block font-bold mb-1">Nama Menu</label>
-                                <input type="text" id="bom-prod-nama" placeholder="Contoh: Choco Melt Gabin" class="w-full px-3 py-2 rounded-xl bg-white border border-[#640a0a]/20">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block font-bold mb-1">Harga Jual (Rp)</label>
-                                    <input type="number" id="bom-prod-jual" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-white border border-[#640a0a]/20 font-bold">
-                                </div>
-                                <div>
-                                    <label class="block font-bold mb-1">Label Badge</label>
-                                    <select id="bom-prod-badge" class="w-full px-3 py-2 rounded-xl bg-white border border-[#640a0a]/20 font-semibold">
-                                        <option value="">Tanpa Badge</option>
-                                        <option value="Best Seller">Best Seller</option>
-                                        <option value="Favorit">Favorit</option>
-                                        <option value="Baru">Baru</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block font-bold mb-1">Deskripsi Singkat</label>
-                                <textarea id="bom-prod-desc" rows="2" placeholder="Contoh: Perpaduan krim lembut dan isian pilihan." class="w-full px-3 py-2 rounded-xl bg-white border border-[#640a0a]/20"></textarea>
-                            </div>
-                            <div>
-                                <label class="block font-bold mb-1">Foto Menu</label>
-                                <input type="file" id="bom-prod-foto" accept="image/*" onchange="prosesFotoProduk(event)" class="w-full px-2.5 py-1.5 rounded-xl bg-[#FDF8F5] border border-[#640a0a]/20">
-                            </div>
-                            <button type="button" onclick="simpanProdukBOMKatalog()" class="w-full py-2.5 rounded-full bg-[#640a0a] text-white font-extrabold hover:bg-[#6a3742] btn-press">
-                                + Simpan ke Katalog & Sinkronkan
-                            </button>
-                        </div>
-                    </div>
-
-                     <div class="lg:col-span-2 soft-card rounded-2xl overflow-hidden">
-                        <div class="px-6 py-4 bg-[#F7E8EA]/60 border-b border-[#640a0a]/15 flex justify-between items-center">
-                            <h2 class="font-editorial text-2xl font-bold text-[#640a0a]">Daftar Menu di Katalog</h2>
-                            <span class="text-[11px] font-semibold text-[#6a3742]">Kelola perubahan menu kapan saja</span>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left">
-                                <thead class="bg-[#FDF8F5] text-[#6a3742] border-b border-[#640a0a]/15">
-                                    <tr>
-                                        <th class="px-4 py-2.5">No</th>
-                                        <th class="px-4 py-2.5">Menu & Deskripsi</th>
-                                        <th class="px-4 py-2.5 text-right">Harga Jual</th>
-                                        <th class="px-4 py-2.5 text-center">Stok</th>
-                                        <th class="px-4 py-2.5 text-center">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabel-kelola-katalog" class="divide-y divide-[#640a0a]/10"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <div id="modal-bukti-bayar" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 border border-[#640a0a]/20">
-            <div class="flex justify-between items-center">
-                <h3 class="font-editorial text-2xl font-bold text-[#640a0a]">Bukti Pembayaran Pelanggan</h3>
-                <button type="button" onclick="tutupModalBukti()" class="text-xs font-bold text-[#6a3742] hover:underline">Tutup</button>
-            </div>
-            <img id="modal-bukti-img" src="" alt="Bukti Bayar" class="w-full max-h-96 object-contain rounded-xl bg-[#FDF8F5] border border-[#640a0a]/15">
+            <a id="float-cart-link" href="order.html" class="px-4 py-1.5 rounded-full bg-[#FDF5D7] text-[#3B261D] font-extrabold text-xs whitespace-nowrap">
+                Checkout Sekarang →
+            </a>
         </div>
     </div>
 
-    <script src="./store.js"></script>
-    <script src="./bom.js"></script>
-    <script src="./laporan.js"></script>
+    <footer class="border-t border-brand bg-[#3B261D] text-[#FAF4EB] py-7 px-5 md:px-8 text-xs">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <p class="font-display font-bold text-base">NERUNA • Platform UMKM</p>
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="hover:underline text-[#FAF4EB]/85">Portal Pemilik &amp; Pelanggan</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast-container" aria-live="polite"></div>
+
     <script type="module">
-      import {
-        auth,
-        daftarFirebase,
-        loginFirebase,
-        kirimUlangVerifikasiFirebase,
-        logoutFirebase,
-        pantauAuthFirebase,
-        buatSlugUnikUmkm,
-        ambilWorkspaceData,
-        simpanWorkspaceData,
-        simpanDataTokoPublik,
-        pantauPesananUmkm,
-        konfirmasiLunasPesanan
-      } from "./firebase-config.js";
+        import { db, ambilDataTokoPublik } from "./firebase-config.js";
+        import { collection, getDocs, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-      let uidAktif = null;
-      let slugAktif = "";
-      let daftarPesananRealtime = [];
-      let unsubPesananKatalog = null;
+        const PASTEL_CARD_BG = ["#E6EFDC", "#FDF5D7", "#EAF2F6", "#FBEFEA", "#F0EEF9"];
+        let tokoAktif = null;
+        let kategoriAktif = "Semua";
+        let semuaToko = [];
+        let unsubToko = null;
 
-      let timerSimpanWorkspace = null;
-      let payloadWorkspaceTertunda = null;
-
-      function aktifkanSimpanWorkspaceOtomatis(uid) {
-        window.__nerunaPersistWorkspace = (targetUid, payload) => {
-          if (!targetUid || targetUid !== auth.currentUser?.uid) return;
-          payloadWorkspaceTertunda = { uid: targetUid, payload: structuredClone(payload) };
-          clearTimeout(timerSimpanWorkspace);
-          timerSimpanWorkspace = setTimeout(async () => {
-            const item = payloadWorkspaceTertunda;
-            if (!item || auth.currentUser?.uid !== item.uid) return;
-            try { await simpanWorkspaceData(item.uid, item.payload); }
-            catch (error) { console.error("Gagal menyimpan workspace ke cloud:", error); }
-          }, 700);
-        };
-      }
-
-      async function pulihkanWorkspaceDariCloud(user, profile = {}) {
-        if (!user?.uid || typeof store === "undefined") return;
-        const cloudData = await ambilWorkspaceData(user.uid);
-        const activeLocal = store.workspaces?.[store.activeId] || {};
-        const localCocok = String(activeLocal.email || "").toLowerCase() === String(user.email || "").toLowerCase();
-        const localData = store.workspaces?.[user.uid] || (localCocok ? activeLocal : {});
-        const dasar = cloudData || localData || {};
-        const namaUsaha = profile.namaUsaha || dasar.namaUsaha || user.displayName || "UMKM NERUNA";
-        const slug = profile.slug || dasar.slug || buatSlugUnikUmkm(namaUsaha, user.uid);
-
-        store.workspaces = store.workspaces || {};
-        store.workspaces[user.uid] = {
-          ...dasar,
-          uid: user.uid,
-          ownerUid: user.uid,
-          namaUsaha,
-          slug,
-          email: user.email || profile.email || "",
-          terverifikasi: true
-        };
-        store.activeId = user.uid;
-        if (typeof AUTH_SESSION_KEY !== "undefined") sessionStorage.setItem(AUTH_SESSION_KEY, user.uid);
-        aktifkanSimpanWorkspaceOtomatis(user.uid);
-
-        // Migrasi satu kali dari localStorage ke Firestore bila dokumen cloud belum ada.
-        if (!cloudData) await simpanWorkspaceData(user.uid, store.workspaces[user.uid]);
-        if (typeof saveData === "function") saveData(false);
-      }
-
-      function escapeHtml(teks = "") {
-        return String(teks)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function formatRupiah(angka = 0) {
-        return "Rp " + Number(angka || 0).toLocaleString("id-ID");
-      }
-
-      const TEMA_KATALOG_DEFAULT = { primary:"#263b63", secondary:"#52698f", accent:"#d7a85b", page:"#f5f7fb", tagline:"", heroTitle:"", heroDescription:"", logo:"", heroImage:"", catalogImage:"", orderImage:"", loginImage:"" };
-      function ambilTemaKatalog() { const data = typeof getData === "function" ? getData() : {}; return { ...TEMA_KATALOG_DEFAULT, ...(data.pengaturanTampilan || {}) }; }
-      function warnaValidKatalog(v, fallback) { return /^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? v : fallback; }
-      function terapkanTemaKatalog() {
-        const data = typeof getData === "function" ? getData() : {}; const tema = ambilTemaKatalog(); const root = document.documentElement;
-        root.style.setProperty("--brand-primary", warnaValidKatalog(tema.primary,TEMA_KATALOG_DEFAULT.primary));
-        root.style.setProperty("--brand-secondary", warnaValidKatalog(tema.secondary,TEMA_KATALOG_DEFAULT.secondary));
-        root.style.setProperty("--brand-accent", warnaValidKatalog(tema.accent,TEMA_KATALOG_DEFAULT.accent));
-        root.style.setProperty("--brand-page", warnaValidKatalog(tema.page,TEMA_KATALOG_DEFAULT.page));
-        const hero = document.getElementById("katalog-brand-hero");
-        if (hero) { const image = tema.catalogImage || tema.heroImage || ""; hero.style.setProperty("--katalog-hero-image", image ? `url("${image.replace(/[\"\\]/g, "")}")` : "none"); }
-        const logo = document.getElementById("katalog-brand-logo");
-        if (logo) { if (tema.logo) { logo.src=tema.logo; logo.classList.remove("hidden"); } else { logo.removeAttribute("src"); logo.classList.add("hidden"); } }
-        const title = document.getElementById("katalog-hero-title"), desc = document.getElementById("katalog-hero-description");
-        if (title) title.textContent = tema.heroTitle || `Selamat datang di ${data.namaUsaha || "usaha Anda"}`;
-        if (desc) desc.textContent = tema.heroDescription || tema.tagline || "Kelola produk, pesanan, dan pembayaran usaha Anda dengan lebih mudah.";
-        const name = document.getElementById("katalog-nama-usaha"); if (name) name.textContent=data.namaUsaha || "NERUNA";
-        const input = document.getElementById("katalog-nama-input"); if(input && document.activeElement!==input) input.value=data.namaUsaha || "";
-        document.querySelectorAll("[class]").forEach(el=>{
-          if (el.classList.contains("bg-[#640a0a]")) el.style.backgroundColor=tema.primary;
-          if (el.classList.contains("text-[#640a0a]")) el.style.color=tema.primary;
-        });
-      }
-
-      function perbaruiTampilanLinkOrder() {
-        const data = typeof getData === "function" ? getData() : {};
-        const nama = data?.namaUsaha || document.getElementById("katalog-nama-input")?.value || "NERUNA";
-        const uid = uidAktif || auth.currentUser?.uid || "";
-        const slug = slugAktif || data?.slug || (uid ? buatSlugUnikUmkm(nama, uid) : "");
-        const param = slug || uid;
-        const url = new URL("order.html", window.location.href);
-        if (param) url.searchParams.set("umkm", param);
-
-        const linkEl = document.getElementById("link-order-pelanggan");
-        const teksEl = document.getElementById("teks-link-order-umkm");
-        if (linkEl) linkEl.href = url.toString();
-        if (teksEl) teksEl.innerText = url.toString();
-      }
-
-      window.salinLinkOrderUmkm = async function () {
-        perbaruiTampilanLinkOrder();
-        const link = document.getElementById("teks-link-order-umkm")?.innerText || "";
-        if (!link) return;
-
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(link);
-            alert("Link pesanan UMKM berhasil disalin: " + link);
-            return;
-          }
-        } catch {
-          // lanjut ke fallback manual
+        function escapeHtml(teks = "") {
+            return String(teks)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
-        const tempInput = document.createElement("textarea");
-        tempInput.value = link;
-        tempInput.setAttribute("readonly", "");
-        tempInput.style.position = "fixed";
-        tempInput.style.left = "-9999px";
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        const berhasil = document.execCommand("copy");
-        document.body.removeChild(tempInput);
-
-        if (berhasil) {
-          alert("Link pesanan UMKM berhasil disalin: " + link);
-        } else {
-          window.prompt("Salin link pesanan UMKM berikut:", link);
-        }
-      };
-
-      async function sinkronkanTokoKeCloud() {
-        const uid = uidAktif || auth.currentUser?.uid;
-        if (!uid || typeof getData !== "function") {
-          perbaruiTampilanLinkOrder();
-          return;
-        }
-        const data = getData();
-        const namaUsaha = data.namaUsaha || document.getElementById("katalog-nama-input")?.value || "NERUNA";
-        const slug = buatSlugUnikUmkm(namaUsaha, uid);
-        slugAktif = slug;
-        data.slug = slug;
-        if (typeof saveData === "function") saveData(false);
-
-        await simpanWorkspaceData(uid, data);
-        await simpanDataTokoPublik(uid, {
-          namaUsaha,
-          slug,
-          infoPembayaran: { ...(data.infoBayar || {}), ...(data.infoPembayaran || {}), qrisImg: data.infoBayar?.qrisGambar || data.infoPembayaran?.qrisImg || "", bankRek: data.infoBayar?.bankNoRek || data.infoPembayaran?.bankRek || "", bankAn: data.infoBayar?.bankAtasNama || data.infoPembayaran?.bankAn || "" },
-          pengaturanTampilan: { ...TEMA_KATALOG_DEFAULT, ...(data.pengaturanTampilan || {}) },
-          produkKatalog: data.produk || data.produkKatalog || data.bomProduk || []
-        });
-        perbaruiTampilanLinkOrder();
-      }
-
-      window.simpanNamaUsahaKatalog = async function (inputId) {
-        if (typeof simpanNamaUsaha === "function") simpanNamaUsaha(inputId);
-        terapkanTemaKatalog();
-        await sinkronkanTokoKeCloud();
-      };
-
-      window.simpanInfoPembayaranKatalog = async function (e) {
-        if (typeof simpanInfoPembayaran === "function") simpanInfoPembayaran(e);
-        await sinkronkanTokoKeCloud();
-        alert("Info pembayaran tersimpan dan tersinkronkan ke halaman order pelanggan.");
-      };
-
-      window.simpanProdukBOMKatalog = async function () {
-        if (typeof simpanProdukBOM === "function") simpanProdukBOM();
-        await sinkronkanTokoKeCloud();
-      };
-
-      function renderRingkasanDanPesananKatalog() {
-        const totalEl = document.getElementById("katalog-stat-total");
-        const menungguEl = document.getElementById("katalog-stat-menunggu");
-        const lunasEl = document.getElementById("katalog-stat-lunas");
-        const omzetEl = document.getElementById("katalog-stat-omzet");
-        const tbody = document.getElementById("tabel-pesanan-katalog");
-
-        const list = Array.isArray(daftarPesananRealtime) ? daftarPesananRealtime : [];
-        const lunasList = list.filter((p) => p.lunas === true || p.status === "Lunas");
-        const menungguList = list.filter((p) => !(p.lunas === true || p.status === "Lunas"));
-        const omzetLunas = lunasList.reduce((acc, p) => acc + Number(p.totalBayar || 0), 0);
-
-        if (totalEl) totalEl.innerText = String(list.length);
-        if (menungguEl) menungguEl.innerText = String(menungguList.length);
-        if (lunasEl) lunasEl.innerText = String(lunasList.length);
-        if (omzetEl) omzetEl.innerText = formatRupiah(omzetLunas);
-
-        if (!tbody) return;
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-[#6a3742]">Belum ada pesanan masuk untuk usaha ini.</td></tr>`;
-          return;
+        function formatRp(angka = 0) {
+            return "Rp " + Number(angka || 0).toLocaleString("id-ID");
         }
 
-        tbody.innerHTML = list.map((p) => {
-          const idPesanan = p.id || p.kode;
-          const sudahLunas = Boolean(p.lunas === true || p.status === "Lunas");
-          const itemRingkas = (p.items || []).map((i) => `${escapeHtml(i.nama)} (x${Number(i.qty || 0)})`).join(", ") || "-";
+        function showToast(pesan, tipe = "info") {
+            const box = document.getElementById("toast-container");
+            if (!box) return;
+            const el = document.createElement("div");
+            el.className = "toast-item toast-" + tipe;
+            el.textContent = String(pesan || "");
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
 
-          return `
-            <tr>
-              <td class="px-4 py-3 align-top">
-                <p class="font-extrabold text-[#640a0a]">${escapeHtml(p.kode || idPesanan)}</p>
-                ${p.kodeUnik ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#F7E8EA] text-[#640a0a] text-[10px] font-bold">Unik: ${escapeHtml(p.kodeUnik)}</span>` : ""}
-              </td>
-              <td class="px-4 py-3 align-top space-y-1">
-                <p class="font-bold text-[#2A1619]">${escapeHtml(p.namaPelanggan || "Pelanggan")} • <span class="text-[#6a3742] font-semibold">${escapeHtml(p.metodeBayar || "-")}</span></p>
-                <p class="text-[11px] text-[#6a3742]">${itemRingkas}</p>
-                ${p.refBayar ? `<p class="text-[10px] text-[#640a0a]">Ref: ${escapeHtml(p.refBayar)}</p>` : ""}
-                ${p.buktiBayarUrl ? `<button type="button" onclick="lihatBuktiBayar('${escapeHtml(idPesanan)}')" class="text-[11px] font-bold text-[#640a0a] underline">Lihat Bukti Bayar</button>` : `<span class="text-[10px] text-[#6a3742]">Tanpa lampiran foto bukti</span>`}
-              </td>
-              <td class="px-4 py-3 align-top text-right font-extrabold text-[#640a0a] tabular-nums">${formatRupiah(p.totalBayar || 0)}</td>
-              <td class="px-4 py-3 align-top text-center">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${sudahLunas ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
-                  ${sudahLunas ? "Lunas" : "Menunggu Konfirmasi"}
-                </span>
-              </td>
-              <td class="px-4 py-3 align-top text-center">
-                ${sudahLunas
-                  ? `<span class="text-[11px] font-bold text-emerald-800">Terkonfirmasi</span>`
-                  : `<button type="button" onclick="konfirmasiPembayaranPenjual('${escapeHtml(idPesanan)}')" class="px-3 py-1.5 rounded-full bg-[#640a0a] text-white font-bold text-[11px] hover:bg-[#6a3742] btn-press">Konfirmasi Lunas</button>`
+        // Ambil identifier UMKM dari ?umkm= ATAU dari path /<slug>
+        function deteksiUmkmIdentifier() {
+            const params = new URLSearchParams(window.location.search);
+            const q = (params.get("umkm") || "").trim();
+            if (q) return q;
+
+            const parts = window.location.pathname.split("/").filter(Boolean);
+            if (parts.length === 1) {
+                const seg = parts[0].toLowerCase();
+                if (!["index.html", "katalog.html", "order.html", "app"].includes(seg)) {
+                    return seg;
                 }
-              </td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      window.lihatBuktiBayar = function (idPesanan) {
-        const target = daftarPesananRealtime.find((p) => (p.id || p.kode) === idPesanan);
-        const modal = document.getElementById("modal-bukti-bayar");
-        const img = document.getElementById("modal-bukti-img");
-        if (!target?.buktiBayarUrl || !modal || !img) return;
-        img.src = target.buktiBayarUrl;
-        modal.classList.remove("hidden");
-      };
-
-      window.tutupModalBukti = function () {
-        document.getElementById("modal-bukti-bayar")?.classList.add("hidden");
-      };
-
-      window.konfirmasiPembayaranPenjual = async function (idPesanan) {
-        const uid = uidAktif || auth.currentUser?.uid;
-        if (!uid || !idPesanan) return;
-        try {
-          await konfirmasiLunasPesanan(uid, idPesanan);
-        } catch (err) {
-          alert(err?.message || "Gagal mengonfirmasi pembayaran lunas.");
-        }
-      };
-
-      function aktifkanListenerPesanan(uid) {
-        if (unsubPesananKatalog) unsubPesananKatalog();
-        unsubPesananKatalog = pantauPesananUmkm(uid, (list) => {
-          daftarPesananRealtime = list;
-          renderRingkasanDanPesananKatalog();
-        });
-      }
-
-      function bukaPanelVerifikasiLangsung(email = "") {
-        if (email && document.getElementById("verif-email-tujuan")) {
-          document.getElementById("verif-email-tujuan").innerText = email;
-        }
-        if (typeof setModeGerbang === "function") {
-          try {
-            setModeGerbang("verifikasi");
-          } catch {}
-        }
-        document.getElementById("panel-auth-login")?.classList.add("hidden");
-        document.getElementById("panel-auth-daftar")?.classList.add("hidden");
-        document.getElementById("panel-auth-verifikasi")?.classList.remove("hidden");
-
-        const tabLogin = document.getElementById("tab-auth-login");
-        const tabDaftar = document.getElementById("tab-auth-daftar");
-        const tabVerif = document.getElementById("tab-auth-verifikasi");
-        if (tabLogin) tabLogin.className = "py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a] transition";
-        if (tabDaftar) tabDaftar.className = "py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a] transition";
-        if (tabVerif) tabVerif.className = "py-2 rounded-xl bg-[#640a0a] text-white transition";
-      }
-
-      window.daftarAkunUmkm = async function (e) {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        const form = e?.target?.closest?.("form") || document.getElementById("form-daftar-umkm");
-        const errEl = document.getElementById("daftar-error");
-        const btnEl = form?.querySelector('button[type="submit"]');
-        const nama = (document.getElementById("daftar-nama-usaha")?.value || "").trim();
-        const email = (document.getElementById("daftar-email")?.value || "").trim().toLowerCase();
-        const pass = document.getElementById("daftar-password")?.value || "";
-        const konf = document.getElementById("daftar-konfirmasi")?.value || "";
-
-        if (errEl) errEl.classList.add("hidden");
-        if (!nama || !email) {
-          if (errEl) { errEl.innerText = "Nama usaha dan email wajib diisi."; errEl.classList.remove("hidden"); }
-          return;
-        }
-        if (pass.length < 6 || pass !== konf) {
-          if (errEl) { errEl.innerText = "Password minimal 6 karakter dan harus sama."; errEl.classList.remove("hidden"); }
-          return;
+            }
+            return "";
         }
 
-        if (btnEl) { btnEl.disabled = true; btnEl.innerText = "Mendaftarkan..."; }
-        try {
-          const hasil = await daftarFirebase({ namaUsaha: nama, email, password: pass });
-          const user = hasil?.user || hasil;
-          const slug = user?.uid ? buatSlugUnikUmkm(nama, user.uid) : "";
-          if (typeof store !== "undefined" && typeof getData === "function") {
-            const data = getData();
-            data.namaUsaha = nama; data.email = email; data.slug = slug; data.terverifikasi = false;
-            if (typeof saveData === "function") saveData(false);
-          }
-          bukaPanelVerifikasiLangsung(email);
-          alert(`Akun berhasil dibuat. Tautan verifikasi dikirim ke ${email}. Buka Inbox/Spam, verifikasi email, lalu login.`);
-        } catch (err) {
-          if (errEl) { errEl.innerText = err?.message || "Gagal mendaftarkan akun."; errEl.classList.remove("hidden"); }
-        } finally {
-          if (btnEl) { btnEl.disabled = false; btnEl.innerText = "Daftar & Kirim Tautan Verifikasi"; }
+        function getCartKey() {
+            const slug = tokoAktif?.slug || deteksiUmkmIdentifier() || "default";
+            return `neruna_cart_${slug}`;
         }
-      };
 
-      window.loginPortalUmkm = async function (e) {
-        if (e) e.preventDefault();
-        const errEl = document.getElementById("umkm-login-error");
-        const email = (document.getElementById("umkm-login-email")?.value || "").trim().toLowerCase();
-        const password = document.getElementById("umkm-login-password")?.value || "";
-
-        if (errEl) errEl.classList.add("hidden");
-        try {
-          const { user, profile } = await loginFirebase({ email, password });
-          uidAktif = user.uid;
-          await pulihkanWorkspaceDariCloud(user, profile);
-          terapkanTemaKatalog();
-          slugAktif = profile?.slug || store.workspaces[user.uid]?.slug || buatSlugUnikUmkm(profile?.namaUsaha || "NERUNA", user.uid);
-
-          perbaruiTampilanLinkOrder();
-          aktifkanListenerPesanan(user.uid);
-          await sinkronkanTokoKeCloud();
-
-          if (typeof perbaruiStatusGerbangUmkm === "function") perbaruiStatusGerbangUmkm();
-          if (typeof renderAll === "function") renderAll();
-          renderRingkasanDanPesananKatalog();
-        } catch (err) {
-          if (errEl) {
-            errEl.innerText = err?.message || "Login gagal.";
-            errEl.classList.remove("hidden");
-          }
+        function muatKeranjang() {
+            try {
+                const raw = localStorage.getItem(getCartKey());
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch {
+                return [];
+            }
         }
-      };
 
-      window.kirimUlangKodeVerifikasi = async function () {
-        try {
-          await kirimUlangVerifikasiFirebase();
-          alert("Link verifikasi dikirim ulang. Cek Inbox atau Spam.");
-        } catch (err) {
-          alert(err?.message || "Gagal kirim ulang verifikasi.");
+        function simpanKeranjang(cart) {
+            try { localStorage.setItem(getCartKey(), JSON.stringify(cart)); } catch {}
+            perbaruiBadgeKeranjang(cart);
         }
-      };
 
-      window.kunciPortalUmkm = async function () {
-        if (unsubPesananKatalog) unsubPesananKatalog();
-        uidAktif = null;
-        slugAktif = "";
-        daftarPesananRealtime = [];
-        await logoutFirebase();
-        window.__nerunaPersistWorkspace = null;
-        if (typeof AUTH_SESSION_KEY !== "undefined") sessionStorage.removeItem(AUTH_SESSION_KEY);
-        if (typeof setModeGerbang === "function") setModeGerbang("login");
-        if (typeof perbaruiStatusGerbangUmkm === "function") perbaruiStatusGerbangUmkm();
-      };
-
-      pantauAuthFirebase(async (user) => {
-        perbaruiTampilanLinkOrder();
-        if (user) {
-          uidAktif = user.uid;
-          perbaruiTampilanLinkOrder();
-          if (user.emailVerified) {
-            try { await pulihkanWorkspaceDariCloud(user); }
-            catch (error) { console.error("Gagal memulihkan workspace:", error); }
-            terapkanTemaKatalog();
-            aktifkanListenerPesanan(user.uid);
-            await sinkronkanTokoKeCloud();
-            renderRingkasanDanPesananKatalog();
-          }
+        function perbaruiBadgeKeranjang(cart = muatKeranjang()) {
+            const qty = cart.reduce((s, i) => s + Number(i.qty || 0), 0);
+            const total = cart.reduce((s, i) => s + (Number(i.qty || 0) * Number(i.harga || 0)), 0);
+            const navCount = document.getElementById("nav-cart-count");
+            const bar = document.getElementById("floating-cart-bar");
+            if (navCount) navCount.textContent = String(qty);
+            if (bar) {
+                bar.classList.toggle("hidden", qty === 0);
+                document.getElementById("float-cart-qty").textContent = `${qty} item`;
+                document.getElementById("float-cart-total").textContent = formatRp(total);
+            }
         }
-      });
-    </script>
-    <script>
-      function toggleMenuKatalog(force = null) {
-        const panel = document.getElementById('menu-katalog-panel');
-        if (!panel) return;
-        const mauBuka = force !== null ? force : panel.classList.contains('hidden');
-        panel.classList.toggle('hidden', !mauBuka);
-      }
 
-      function bukaBagianKatalog(namaBagian) {
-        document.querySelectorAll('.katalog-bagian').forEach(el => {
-          el.classList.add('hidden');
-        });
-        document.getElementById('bagian-katalog-' + namaBagian)?.classList.remove('hidden');
+        window.tambahKeKeranjangDariKatalog = function (prodId) {
+            if (!tokoAktif) return;
+            const produk = (tokoAktif.produkKatalog || []).find(p => String(p.id) === String(prodId));
+            if (!produk) return;
+            const stok = Number(produk.stok || 0);
+            if (stok <= 0) {
+                showToast("Maaf, stok produk ini sedang habis.", "error");
+                return;
+            }
+            const cart = muatKeranjang();
+            const existing = cart.find(i => String(i.prodId) === String(produk.id));
+            if (existing) {
+                if (existing.qty >= stok) {
+                    showToast(`Maksimal stok tersedia (${stok}) sudah di keranjang.`, "info");
+                    return;
+                }
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    prodId: produk.id,
+                    nama: produk.nama,
+                    harga: Number(produk.hargaJual || 0),
+                    foto: produk.foto || "",
+                    qty: 1,
+                    note: ""
+                });
+            }
+            simpanKeranjang(cart);
+            showToast(`"${produk.nama}" ditambahkan ke keranjang.`, "success");
+        };
 
-        ['ringkasan', 'menu', 'bayar'].forEach(k => {
-          const btn = document.getElementById('btn-bagian-' + k);
-          if (!btn) return;
-          const aktif = k === namaBagian;
-          btn.className = aktif
-            ? 'px-4 py-2 rounded-xl bg-[#640a0a] text-white'
-            : 'px-4 py-2 rounded-xl bg-[#F7E8EA] text-[#640a0a]';
-        });
+        function terapkanTemaToko(toko) {
+            const t = toko?.tema || {};
+            const root = document.documentElement.style;
+            if (t.warnaUtama) root.setProperty("--primary", t.warnaUtama);
+            if (t.warnaSekunder) root.setProperty("--secondary", t.warnaSekunder);
+            if (t.warnaTombol) root.setProperty("--btn-bg", t.warnaTombol);
+            if (t.warnaLatar) root.setProperty("--bg-cream", t.warnaLatar);
 
-        toggleMenuKatalog(false);
-      }
+            const nama = toko?.namaUsaha || "NERUNA";
+            const inisial = nama.trim().charAt(0).toUpperCase() || "N";
+            document.title = `${nama} — Katalog NERUNA`;
+
+            document.getElementById("nav-brand-name").textContent = nama;
+            document.getElementById("nav-brand-sub").textContent = "Katalog Resmi";
+            document.getElementById("hero-toko-judul").textContent = t.judulToko || nama;
+            document.getElementById("hero-toko-desc").textContent = t.deskripsiToko || `Produk pilihan dari ${nama}. Pesan langsung tanpa ribet dan pantau stok secara real-time.`;
+            document.getElementById("tentang-nama-toko").textContent = nama;
+            document.getElementById("tentang-deskripsi-toko").textContent = t.deskripsiToko || `Terima kasih telah mengunjungi etalase resmi ${nama} di platform NERUNA.`;
+            document.getElementById("hero-fallback-name").textContent = nama;
+
+            const logoHtml = t.logoUrl
+                ? `<img src="${escapeHtml(t.logoUrl)}" alt="${escapeHtml(nama)}" class="w-full h-full object-cover">`
+                : escapeHtml(inisial);
+            document.getElementById("nav-logo-wrap").innerHTML = logoHtml;
+            document.getElementById("hero-fallback-logo").innerHTML = logoHtml;
+
+            const bannerUrl = t.bannerKatalogUrl || t.bannerUtamaUrl || "";
+            const bannerImg = document.getElementById("hero-banner-img");
+            const bannerFallback = document.getElementById("hero-banner-fallback");
+            if (bannerUrl) {
+                bannerImg.src = bannerUrl;
+                bannerImg.classList.remove("hidden");
+                bannerFallback.classList.add("hidden");
+            } else {
+                bannerImg.classList.add("hidden");
+                bannerFallback.classList.remove("hidden");
+            }
+
+            const p = toko?.profil || {};
+            document.getElementById("info-alamat-toko").textContent = p.alamat || "Tersedia untuk ambil di tempat & pesan antar";
+            document.getElementById("info-jam-toko").textContent = p.jamOperasional || "Setiap hari";
+            document.getElementById("info-telp-toko").textContent = p.telepon || "-";
+
+            const param = toko?.slug || toko?.ownerUid || "";
+            const orderUrl = param ? `order.html?umkm=${encodeURIComponent(param)}` : "order.html";
+            ["nav-link-order", "hero-btn-order", "cta-order-bawah", "float-cart-link"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = orderUrl;
+            });
+        }
+
+        window.pilihKategoriKatalog = function (kat) {
+            kategoriAktif = kat;
+            renderKategoriFilter();
+            renderProdukKatalog();
+        };
+
+        function renderKategoriFilter() {
+            const bar = document.getElementById("kategori-filter-bar");
+            if (!bar || !tokoAktif) return;
+            const list = ["Semua"];
+            (tokoAktif.kategori || []).forEach(k => { if (k?.nama && !list.includes(k.nama)) list.push(k.nama); });
+            (tokoAktif.produkKatalog || []).forEach(p => { if (p?.kategori && !list.includes(p.kategori)) list.push(p.kategori); });
+
+            bar.innerHTML = list.map(k => `
+                <button type="button" onclick="pilihKategoriKatalog('${escapeHtml(k)}')" class="cat-pill ${kategoriAktif === k ? "is-active" : ""}">
+                    ${escapeHtml(k)}
+                </button>
+            `).join("");
+        }
+
+        window.renderProdukKatalog = function () {
+            const grid = document.getElementById("grid-produk-katalog");
+            if (!grid || !tokoAktif) return;
+            const kw = (document.getElementById("cari-produk-katalog")?.value || "").toLowerCase();
+            const items = (tokoAktif.produkKatalog || []).filter(p => {
+                const matchKw = String(p.nama || "").toLowerCase().includes(kw) || String(p.deskripsi || "").toLowerCase().includes(kw);
+                const matchKat = kategoriAktif === "Semua" || p.kategori === kategoriAktif;
+                return matchKw && matchKat;
+            });
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-muted border border-dashed border-brand rounded-3xl bg-[#FAF4EB]">Belum ada produk yang sesuai filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map((p, idx) => {
+                const stok = Number(p.stok || 0);
+                const habis = stok <= 0;
+                const bgSoft = PASTEL_CARD_BG[idx % PASTEL_CARD_BG.length];
+                return `
+                    <article class="product-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-[4/3] overflow-hidden" style="background-color:${bgSoft}">
+                                ${p.foto
+                                    ? `<img src="${escapeHtml(p.foto)}" alt="${escapeHtml(p.nama)}" class="product-img w-full h-full object-cover">`
+                                    : `<div class="w-full h-full flex items-center justify-center text-muted"><i data-lucide="package" class="w-10 h-10"></i></div>`}
+                                ${p.badge ? `<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[10px] font-bold text-brand">${escapeHtml(p.badge)}</span>` : ""}
+                                <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold border border-brand ${habis ? "bg-[#FCE8E6] text-[#7C241C]" : "bg-[#FFFDF8] text-[#3E5A33]"}">
+                                    ${habis ? "Stok Habis" : `Stok: ${stok}`}
+                                </span>
+                            </div>
+                            <div class="p-5 space-y-1.5">
+                                ${p.kategori ? `<p class="text-[10px] uppercase tracking-wider font-bold text-accent">${escapeHtml(p.kategori)}</p>` : ""}
+                                <h3 class="font-display font-bold text-xl text-brand leading-snug">${escapeHtml(p.nama)}</h3>
+                                <p class="text-xs text-muted leading-relaxed line-clamp-2">${escapeHtml(p.deskripsi || "Disiapkan segar dengan kualitas terbaik.")}</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-3">
+                            <span class="font-display font-bold text-xl text-brand tabular-nums">${formatRp(p.hargaJual)}</span>
+                            <button type="button" ${habis ? "disabled" : ""} onclick="tambahKeKeranjangDariKatalog('${escapeHtml(String(p.id))}')" class="px-4 py-2 rounded-full btn-primary text-xs font-bold inline-flex items-center gap-1.5">
+                                <i data-lucide="${habis ? "ban" : "plus"}" class="w-3.5 h-3.5"></i>
+                                ${habis ? "Habis" : "Keranjang"}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.renderDirektoriToko = function () {
+            const grid = document.getElementById("grid-direktori-toko");
+            if (!grid) return;
+            const kw = (document.getElementById("cari-toko-direktori")?.value || "").toLowerCase();
+            const list = semuaToko.filter(t => String(t.namaUsaha || "").toLowerCase().includes(kw));
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-muted surface-card rounded-3xl">Belum ada toko UMKM yang dipublikasikan.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map((t, idx) => {
+                const bg = PASTEL_CARD_BG[idx % PASTEL_CARD_BG.length];
+                const slug = t.slug || t.id;
+                const jmlProduk = Array.isArray(t.produkKatalog) ? t.produkKatalog.length : 0;
+                const logo = t.tema?.logoUrl;
+                return `
+                    <article class="surface-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                        <div class="h-32 p-5 flex items-end justify-between border-b border-brand" style="background-color:${bg}">
+                            <div class="w-14 h-14 rounded-2xl bg-brand font-display font-bold text-xl flex items-center justify-center overflow-hidden border border-brand">
+                                ${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(t.namaUsaha)}" class="w-full h-full object-cover">` : escapeHtml((t.namaUsaha || "U").charAt(0).toUpperCase())}
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[10px] font-bold text-brand">${jmlProduk} produk</span>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-brand">${escapeHtml(t.namaUsaha || "Toko UMKM")}</h3>
+                                <p class="text-xs text-muted line-clamp-2 mt-1">${escapeHtml(t.tema?.deskripsiToko || "Etalase resmi UMKM di platform NERUNA.")}</p>
+                            </div>
+                            <div class="flex gap-2 pt-1">
+                                <a href="katalog.html?umkm=${encodeURIComponent(slug)}" class="flex-1 text-center py-2 rounded-full btn-primary text-xs font-bold">Lihat Katalog</a>
+                                <a href="order.html?umkm=${encodeURIComponent(slug)}" class="px-4 py-2 rounded-full btn-outline text-xs font-bold">Order</a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        };
+
+        async function muatHalamanKatalog() {
+            const identifier = deteksiUmkmIdentifier();
+            const viewDir = document.getElementById("view-direktori");
+            const viewToko = document.getElementById("view-toko");
+
+            if (!identifier) {
+                viewDir.classList.remove("hidden");
+                viewToko.classList.add("hidden");
+                try {
+                    const snap = await getDocs(collection(db, "publicStores"));
+                    semuaToko = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderDirektoriToko();
+                } catch (err) {
+                    showToast("Gagal memuat daftar toko.", "error");
+                }
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            viewDir.classList.add("hidden");
+            viewToko.classList.remove("hidden");
+
+            try {
+                const awal = await ambilDataTokoPublik(identifier);
+                if (!awal) {
+                    const al = document.getElementById("toko-alert");
+                    al.classList.remove("hidden");
+                    al.firstElementChild.textContent = `Toko "${identifier}" tidak ditemukan. Periksa kembali tautan katalog dari penjual.`;
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                }
+
+                tokoAktif = awal;
+                terapkanTemaToko(tokoAktif);
+                renderKategoriFilter();
+                renderProdukKatalog();
+                perbaruiBadgeKeranjang();
+
+                // Sinkronisasi real-time perubahan stok & tampilan dari dashboard pemilik
+                const slugDoc = awal.slug || awal.id;
+                if (slugDoc) {
+                    if (unsubToko) unsubToko();
+                    unsubToko = onSnapshot(doc(db, "publicStores", slugDoc), (snap) => {
+                        if (!snap.exists()) return;
+                        tokoAktif = { id: snap.id, ...snap.data() };
+                        terapkanTemaToko(tokoAktif);
+                        renderKategoriFilter();
+                        renderProdukKatalog();
+                    });
+                }
+            } catch (err) {
+                showToast(err?.message || "Gagal memuat katalog toko.", "error");
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        muatHalamanKatalog();
     </script>
 </body>
 </html>
