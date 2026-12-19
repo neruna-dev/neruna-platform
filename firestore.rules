@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -16,7 +15,9 @@ service cloud.firestore {
         && resource.data.customerUid == request.auth.uid;
     }
 
-    // WORKSPACE PEMILIK UMKM
+    // ======================================================
+    // 1. WORKSPACE PEMILIK UMKM (TERISOLASI PER AKUN)
+    // ======================================================
     match /workspaces/{ownerUid} {
       allow read, create, update, delete: if isOwner(ownerUid);
 
@@ -37,14 +38,16 @@ service cloud.firestore {
       }
     }
 
-    // KATALOG PUBLIK UMKM
+    // ======================================================
+    // 2. KATALOG PUBLIK UMKM (DIBACA BEBAS TANPA LOGIN)
+    // ======================================================
     match /publicStores/{slug} {
       allow read: if true;
 
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid;
 
-      // Pemilik lama harus sama dengan pengguna yang mengubah dokumen.
+      // Hanya pemilik asli dokumen yang dapat memperbarui atau menghapus.
       allow update: if signedIn()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid;
@@ -53,12 +56,15 @@ service cloud.firestore {
         && resource.data.ownerUid == request.auth.uid;
     }
 
-    // AKUN PELANGGAN
+    // ======================================================
+    // 3. AKUN PELANGGAN (SATU AKUN LINTAS BANYAK UMKM)
+    // ======================================================
     match /customers/{customerUid} {
       allow read, create, update, delete: if isOwner(customerUid);
 
       match /pesanan/{orderId} {
-        allow read: if isOwner(customerUid);
+        allow read: if isOwner(customerUid)
+          || isOwner(resource.data.umkmUid);
 
         allow create: if isOwner(customerUid)
           && request.resource.data.umkmUid is string
@@ -81,7 +87,9 @@ service cloud.firestore {
       }
     }
 
-    // DEFAULT DENY
+    // ======================================================
+    // 4. DEFAULT DENY
+    // ======================================================
     match /{document=**} {
       allow read, write: if false;
     }
