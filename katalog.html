@@ -65,13 +65,32 @@
         .border-brand { border-color: var(--border); }
         .bg-brand { background-color: var(--primary); color: #FFFDF8; }
 
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .anim-fade-up { animation: fadeUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-float { animation: floatSlow 5.5s ease-in-out infinite; }
+        .anim-spin-slow { animation: spinSlow 24s linear infinite; }
+        @media (prefers-reduced-motion: reduce) {
+            .anim-fade-up, .anim-float, .anim-spin-slow { animation: none !important; }
+        }
+
         .product-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border);
-            transition: transform 0.22s ease, border-color 0.22s ease;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
         }
         .product-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-5px) rotate(-0.5deg);
             border-color: var(--primary);
         }
         .product-card:hover .product-img {
@@ -201,8 +220,8 @@
         <!-- HERO BANNER BESAR -->
         <section id="top" class="max-w-6xl mx-auto px-5 md:px-8 pt-8 pb-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-6 space-y-5">
-                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDF5D7] border border-brand text-[11px] font-bold uppercase tracking-wider text-brand">
+                <div class="lg:col-span-6 space-y-5 anim-fade-up">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FADCE4] border border-brand text-[11px] font-bold uppercase tracking-wider text-brand">
                         <span class="w-2 h-2 rounded-full bg-[var(--secondary)]"></span>
                         Etalase Resmi Toko
                     </span>
@@ -223,8 +242,11 @@
                 </div>
 
                 <!-- Banner Visual Besar -->
-                <div class="lg:col-span-6">
-                    <div id="hero-banner-frame" class="relative rounded-[2rem] overflow-hidden border border-brand bg-[#E6EFDC] aspect-[4/3] flex items-center justify-center">
+                <div class="lg:col-span-6 relative">
+                    <div class="hidden sm:flex absolute -top-4 -right-3 z-10 w-20 h-20 rounded-full bg-[#F6D86B] border border-brand items-center justify-center text-center p-2 anim-spin-slow select-none">
+                        <span class="text-[8px] font-extrabold uppercase tracking-widest text-brand leading-tight">FRESH • LOKAL • ASLI</span>
+                    </div>
+                    <div id="hero-banner-frame" class="anim-float relative rounded-[2rem] overflow-hidden border border-brand bg-[#DCEFD6] aspect-[4/3] flex items-center justify-center">
                         <img id="hero-banner-img" src="" alt="Banner Toko" class="hidden w-full h-full object-cover">
                         <div id="hero-banner-fallback" class="p-8 text-center space-y-3">
                             <div id="hero-fallback-logo" class="w-20 h-20 mx-auto rounded-3xl bg-brand font-display font-bold text-3xl flex items-center justify-center overflow-hidden">N</div>
@@ -353,7 +375,7 @@
         import { db, ambilDataTokoPublik } from "./firebase-config.js";
         import { collection, getDocs, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        const PASTEL_CARD_BG = ["#E6EFDC", "#FDF5D7", "#EAF2F6", "#FBEFEA", "#F0EEF9"];
+        const PASTEL_CARD_BG = ["#DCEFD6", "#FDF1B8", "#FADCE4", "#D9EFFA", "#E6E0F8"];
         let tokoAktif = null;
         let kategoriAktif = "Semua";
         let semuaToko = [];
@@ -553,7 +575,7 @@
                 const habis = stok <= 0;
                 const bgSoft = PASTEL_CARD_BG[idx % PASTEL_CARD_BG.length];
                 return `
-                    <article class="product-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                    <article class="product-card anim-fade-up rounded-3xl overflow-hidden flex flex-col justify-between" style="animation-delay:${Math.min(idx * 65, 390)}ms">
                         <div>
                             <div class="relative aspect-[4/3] overflow-hidden" style="background-color:${bgSoft}">
                                 ${p.foto
