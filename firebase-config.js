@@ -1,5 +1,5 @@
 // NERUNA — Firebase client foundation
-// Simpan file ini di folder /js dan gunakan import: "./js/firebase-config.js"
+// Simpan file ini di folder /js dan gunakan import: "./firebase-config.js"
 
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
