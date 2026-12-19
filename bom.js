@@ -123,7 +123,7 @@ function renderDraftResep() {
         biayaBahanUnit += biayaItem;
         wrap.innerHTML += `
             <div class="flex justify-between items-center bg-white px-3 py-1 rounded-lg border border-[#640a0a]/15">
-                <span>${item.nama} — ${item.qty} ${item.satuan} (${formatRupiah(biayaItem)})</span>
+                <span>${item.nama} 鈥� ${item.qty} ${item.satuan} (${formatRupiah(biayaItem)})</span>
                 <button type="button" onclick="hapusBarisResep(${idx})" class="text-rose-700 font-bold">Hapus</button>
             </div>
         `;
@@ -472,7 +472,7 @@ function selesaikanPesananDanCatatJurnal(data, ps, sumberKonfirmasi) {
     });
 
     ps.lunas = true;
-    ps.status = 'Lunas • Nota Terbit';
+    ps.status = 'Lunas 鈥� Nota Terbit';
     ps.waktuLunas = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     ps.sumberKonfirmasi = sumberKonfirmasi;
 
@@ -486,7 +486,7 @@ function selesaikanPesananDanCatatJurnal(data, ps, sumberKonfirmasi) {
         jenis: 'penjualan',
         metode: metodeJurnal,
         akun: 'Pendapatan Penjualan',
-        keterangan: `Order ${ps.kodeOrder || ''} (${ps.pelanggan}, ${ps.metode}) — ${detailItem}`,
+        keterangan: `Order ${ps.kodeOrder || ''} (${ps.pelanggan}, ${ps.metode}) 鈥� ${detailItem}`,
         nominal: ps.total,
         hppTotal: hppPesanan
     });
