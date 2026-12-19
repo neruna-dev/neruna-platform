@@ -23,7 +23,16 @@ function buatUsahaKosong(namaUsaha, email = '', uid = '', terverifikasi = false)
         aset: [],
         pesanan: [],
         transaksi: [],
-        keranjang: []
+        keranjang: [],
+        tema: 'sage',
+        daftarAkun: [
+            { id: 'akun_beban_umum', nama: 'Beban Operasional', jenis: 'beban', aktif: true },
+            { id: 'akun_listrik', nama: 'Beban Listrik, Air & Internet', jenis: 'beban', aktif: true },
+            { id: 'akun_promosi', nama: 'Beban Promosi & Pengiriman', jenis: 'beban', aktif: true },
+            { id: 'akun_perlengkapan', nama: 'Beban Kemasan & Perlengkapan', jenis: 'beban', aktif: true },
+            { id: 'akun_persediaan', nama: 'Persediaan Bahan Baku', jenis: 'pembelian_bahan', aktif: true },
+            { id: 'akun_prive', nama: 'Prive Pemilik', jenis: 'prive', aktif: true }
+        ]
     };
 }
 
@@ -57,6 +66,8 @@ function getData(wsId = store.activeId) {
     if (!ws.infoBayar || typeof ws.infoBayar !== 'object') {
         ws.infoBayar = { bankNama: 'BCA', bankNoRek: '1234567890', bankAtasNama: ws.namaUsaha || 'NERUNA UMKM', qrisLabel: 'QRIS NERUNA OFFICIAL', qrisGambar: '' };
     }
+    if (!Array.isArray(ws.daftarAkun)) ws.daftarAkun = buatUsahaKosong('').daftarAkun;
+    if (!ws.tema) ws.tema = 'sage';
     ['keranjang', 'pesanan', 'bahan', 'produk', 'aset', 'transaksi'].forEach(k => {
         if (!Array.isArray(ws[k])) ws[k] = [];
     });
@@ -69,7 +80,6 @@ function getKatalogPublik(data) {
         foto: p.foto || '', hargaJual: Number(p.hargaJual) || 0, stok: Number(p.stok) || 0
     }));
 }
-
 function isPortalUmkmTerbuka(wsId = store.activeId) {
     const data = getData(wsId);
     if (!data.email || !data.terverifikasi) return false;
@@ -143,7 +153,7 @@ async function daftarAkunUmkm(e) {
         const msg = String(err?.message || 'Gagal daftar');
         let indo = msg;
         if (msg.includes('EMAIL_EXISTS')) indo = 'Email sudah terdaftar. Silakan pindah ke tab Login.';
-        else if (msg.includes('OPERATION_NOT_ALLOWED')) indo = 'Aktifkan Email/Password di Firebase Console → Authentication → Sign-in method.';
+        else if (msg.includes('OPERATION_NOT_ALLOWED')) indo = 'Aktifkan Email/Password di Firebase Console 鈫� Authentication 鈫� Sign-in method.';
         else if (msg.includes('WEAK_PASSWORD')) indo = 'Password terlalu lemah (minimal 6 karakter).';
 
         if (errEl) {
@@ -404,7 +414,8 @@ function tambahPengeluaranAkun(e) {
     const nominal = Number(document.getElementById('pengeluaran-nominal')?.value) || 0;
     const keterangan = (document.getElementById('pengeluaran-ket')?.value || '').trim() || akun;
     if (nominal <= 0) return alert('Nominal harus > 0.');
-    const jenis = akun === 'Persediaan Bahan Baku' ? 'pembelian_bahan' : akun === 'Prive Pemilik' ? 'prive' : 'beban';
+    const konfigurasiAkun = getDaftarAkun().find(a => a.nama === akun && a.aktif !== false);
+    const jenis = konfigurasiAkun?.jenis || 'beban';
     data.transaksi.unshift({ id: Date.now(), tanggal, jenis, metode, akun, keterangan, nominal, hppTotal: 0 });
     document.getElementById('pengeluaran-nominal').value = 0;
     document.getElementById('pengeluaran-ket').value = '';
@@ -442,4 +453,118 @@ function resetWorkspaceAktif() {
     fresh.infoBayar = structuredClone(cur.infoBayar);
     store.workspaces[store.activeId] = fresh;
     saveData();
+}
+
+
+// ======================================================
+// PENGATURAN AKUN DAN TEMA PER WORKSPACE
+// ======================================================
+function getDaftarAkun() { return getData().daftarAkun || []; }
+
+function renderPengaturanAkun() {
+    const data = getData();
+    const select = document.getElementById('pengeluaran-akun');
+    if (select) {
+        const current = select.value;
+        select.innerHTML = '';
+        data.daftarAkun.filter(a => a.aktif !== false).forEach(a => {
+            const option = document.createElement('option');
+            option.value = a.nama; option.textContent = a.nama; select.appendChild(option);
+        });
+        if ([...select.options].some(o => o.value === current)) select.value = current;
+    }
+    const list = document.getElementById('daftar-akun-kustom');
+    if (list) {
+        list.innerHTML = '';
+        data.daftarAkun.forEach(a => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 rounded-xl border border-[#640a0a]/10 bg-white px-3 py-2';
+            const info = document.createElement('div'); info.className = 'min-w-0';
+            const name = document.createElement('p'); name.className = 'font-bold text-[#2A1619] text-[11px] break-words'; name.textContent = a.nama;
+            const type = document.createElement('p'); type.className = 'text-[10px] text-[#6a3742]'; type.textContent = a.jenis === 'prive' ? 'Prive pemilik' : a.jenis === 'pembelian_bahan' ? 'Pembelian persediaan' : 'Beban';
+            info.append(name, type);
+            const actions = document.createElement('div'); actions.className = 'flex shrink-0 gap-1';
+            const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'px-2 py-1 rounded-lg bg-[#F7E8EA] text-[#640a0a] text-[10px] font-bold'; edit.textContent = 'Ubah'; edit.onclick = () => ubahAkunUsaha(a.id);
+            const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-bold';
+            const pernahDipakai = data.transaksi.some(t => t.akun === a.nama);
+            toggle.textContent = a.aktif === false ? 'Aktifkan' : (pernahDipakai ? 'Arsipkan' : 'Hapus');
+            toggle.onclick = () => nonaktifkanAkunUsaha(a.id);
+            actions.append(edit, toggle); row.append(info, actions); list.appendChild(row);
+        });
+    }
+    const theme = document.getElementById('tema-usaha'); if (theme) theme.value = data.tema || 'sage';
+}
+
+function tambahAkunUsaha(e) {
+    e.preventDefault();
+    const nama = (document.getElementById('akun-baru-nama')?.value || '').trim();
+    const jenis = document.getElementById('akun-baru-jenis')?.value || 'beban';
+    if (!nama) return;
+    if (getDaftarAkun().some(a => a.nama.toLowerCase() === nama.toLowerCase())) return alert('Nama akun sudah digunakan.');
+    getData().daftarAkun.push({ id: 'akun_' + Date.now(), nama, jenis, aktif: true });
+    document.getElementById('akun-baru-nama').value = ''; saveData();
+}
+
+function ubahAkunUsaha(id) {
+    const akun = getDaftarAkun().find(a => a.id === id); if (!akun) return;
+    const nama = prompt('Nama akun:', akun.nama); if (nama === null) return;
+    const clean = nama.trim(); if (!clean) return alert('Nama akun tidak boleh kosong.');
+    if (getDaftarAkun().some(a => a.id !== id && a.nama.toLowerCase() === clean.toLowerCase())) return alert('Nama akun sudah digunakan.');
+    const lama = akun.nama; akun.nama = clean;
+    // Keep journal history readable when an account is renamed.
+    getData().transaksi.forEach(t => { if (t.akun === lama) t.akun = clean; });
+    saveData();
+}
+
+function nonaktifkanAkunUsaha(id) {
+    const data = getData();
+    const index = data.daftarAkun.findIndex(a => a.id === id);
+    if (index < 0) return;
+    const akun = data.daftarAkun[index];
+    if (akun.aktif === false) { akun.aktif = true; saveData(); return; }
+    const pernahDipakai = data.transaksi.some(t => t.akun === akun.nama);
+    if (pernahDipakai) {
+        if (!confirm(`Akun \"${akun.nama}\" sudah dipakai transaksi. Arsipkan agar tidak muncul untuk transaksi baru? Riwayat tetap disimpan.`)) return;
+        akun.aktif = false;
+    } else {
+        if (!confirm(`Hapus akun \"${akun.nama}\"?`)) return;
+        data.daftarAkun.splice(index, 1);
+    }
+    saveData();
+}
+
+function ubahTemaUsaha(tema) {
+    const allowed = ['sage', 'lavender', 'peach', 'sky', 'rose'];
+    getData().tema = allowed.includes(tema) ? tema : 'sage';
+    saveData();
+}
+
+function terapkanTemaUsaha() {
+    const themes = {
+        sage: { brand:'#587A58', muted:'#63765F', soft:'#E8F0E3', bg:'#F7F8F1', card:'#FFFDF8', ink:'#27352A' },
+        lavender: { brand:'#7866A8', muted:'#766D8D', soft:'#EEEAF8', bg:'#F8F6FC', card:'#FFFFFF', ink:'#302A3D' },
+        peach: { brand:'#C46F59', muted:'#956B60', soft:'#F9E8E1', bg:'#FCF7F3', card:'#FFFEFC', ink:'#3A2B27' },
+        sky: { brand:'#4D7E9D', muted:'#637D8C', soft:'#E5F0F6', bg:'#F5F9FB', card:'#FFFFFF', ink:'#263743' },
+        rose: { brand:'#A65F78', muted:'#896A77', soft:'#F6E8EE', bg:'#FCF7F9', card:'#FFFEFE', ink:'#382932' }
+    };
+    const t = themes[getData().tema] || themes.sage;
+    document.documentElement.style.setProperty('--brand', t.brand);
+    document.documentElement.style.setProperty('--muted', t.muted);
+    document.documentElement.style.setProperty('--soft', t.soft);
+    document.documentElement.style.setProperty('--page', t.bg);
+    document.documentElement.style.setProperty('--surface', t.card);
+    document.documentElement.style.setProperty('--ink', t.ink);
+    document.body.style.backgroundColor = t.bg; document.body.style.color = t.ink;
+    let style = document.getElementById('neruna-theme-overrides');
+    if (!style) { style = document.createElement('style'); style.id = 'neruna-theme-overrides'; document.head.appendChild(style); }
+    const rules = {
+      'bg-[#640a0a]': `background-color:${t.brand} !important`, 'text-[#640a0a]': `color:${t.brand} !important`,
+      'border-[#640a0a]/20': `border-color:${t.brand}33 !important`, 'border-[#640a0a]/25': `border-color:${t.brand}40 !important`,
+      'border-[#640a0a]/15': `border-color:${t.brand}26 !important`, 'border-[#640a0a]/10': `border-color:${t.brand}1a !important`,
+      'bg-[#F7E8EA]': `background-color:${t.soft} !important`, 'bg-[#F7E8EA]/60': `background-color:${t.soft}99 !important`,
+      'bg-[#F7E8EA]/50': `background-color:${t.soft}80 !important`, 'hover\:bg\-[#F7E8EA\]': `background-color:${t.soft} !important`,
+      'bg-[#FDF8F5]': `background-color:${t.bg} !important`, 'bg-[#FFFDFB]': `background-color:${t.card} !important`,
+      'text-[#6a3742]': `color:${t.muted} !important`, 'text-[#2A1619]': `color:${t.ink} !important`
+    };
+    style.textContent = Object.entries(rules).map(([c, rule]) => `[class~="${c.replaceAll('"','\\"')}"]{${rule}}`).join('\n') + ` body{background:${t.bg};color:${t.ink}} .soft-card{background:${t.card};border-color:${t.brand}24}`;
 }
