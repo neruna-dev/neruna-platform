@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,10 +12,11 @@ service cloud.firestore {
     }
 
     function isOrderCustomer() {
-      return signedIn() && resource.data.customerUid == request.auth.uid;
+      return signedIn()
+        && resource.data.customerUid == request.auth.uid;
     }
 
-    // Profil workspace dan seluruh data akuntansi bersifat privat.
+    // WORKSPACE PEMILIK UMKM
     match /workspaces/{ownerUid} {
       allow read, create, update, delete: if isOwner(ownerUid);
 
@@ -23,46 +25,63 @@ service cloud.firestore {
       }
 
       match /pesanan/{orderId} {
-        // Pemilik toko membaca seluruh pesanan; pelanggan hanya pesanan miliknya.
         allow read: if isOwner(ownerUid) || isOrderCustomer();
 
-        // Pelanggan hanya boleh membuat pesanan atas UID-nya sendiri.
         allow create: if signedIn()
           && request.resource.data.customerUid == request.auth.uid
           && request.resource.data.umkmUid == ownerUid
           && request.resource.data.lunas == false
           && request.resource.data.status == 'Menunggu Verifikasi Pembayaran';
 
-        // Hanya pemilik toko yang dapat mengubah status / memverifikasi pembayaran.
         allow update, delete: if isOwner(ownerUid);
       }
     }
 
-    // Dokumen ini hanya berisi informasi publik toko dan katalog.
+    // KATALOG PUBLIK UMKM
     match /publicStores/{slug} {
       allow read: if true;
-      allow create, update: if signedIn()
+
+      allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // Pemilik lama harus sama dengan pengguna yang mengubah dokumen.
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      allow delete: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
     }
 
-    // Profil dan salinan riwayat pesanan pelanggan hanya dapat diakses pemilik akun.
+    // AKUN PELANGGAN
     match /customers/{customerUid} {
       allow read, create, update, delete: if isOwner(customerUid);
 
       match /pesanan/{orderId} {
         allow read: if isOwner(customerUid);
+
         allow create: if isOwner(customerUid)
           && request.resource.data.umkmUid is string
           && request.resource.data.kode is string;
-        allow update: if (isOwner(customerUid) || isOwner(resource.data.umkmUid))
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['status', 'lunas', 'confirmedAt', 'updatedAt']);
+
+        allow update: if (
+            isOwner(customerUid)
+            || isOwner(resource.data.umkmUid)
+          )
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'lunas',
+              'confirmedAt',
+              'updatedAt'
+            ]);
+
         allow delete: if false;
       }
     }
 
-    // Default-deny: dokumen yang tidak didefinisikan di atas tidak bisa diakses.
+    // DEFAULT DENY
     match /{document=**} {
       allow read, write: if false;
     }
