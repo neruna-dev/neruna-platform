@@ -5,6 +5,22 @@ const kanalSinkron = ('BroadcastChannel' in window) ? new BroadcastChannel('neru
 const FIREBASE_API_KEY = 'AIzaSyDWyl8YKQPycjmjRlk95I40Y1bHL4hdLkQ';
 const FIREBASE_PROJECT_ID = 'neruna-b6b94';
 
+function notifNeruna(pesan, tipe = 'info') {
+    if (typeof window.showToast === 'function') {
+        window.showToast(pesan, tipe);
+    } else {
+        console.log(`[NERUNA ${tipe}]`, pesan);
+    }
+}
+
+function konfirmasiNeruna(judul, pesan, onYes) {
+    if (typeof window.openConfirmModal === 'function') {
+        window.openConfirmModal(judul, pesan, onYes);
+    } else if (typeof onYes === 'function') {
+        onYes();
+    }
+}
+
 function buatUsahaKosong(namaUsaha, email = '', uid = '', terverifikasi = false) {
     return {
         uid,
@@ -55,9 +71,12 @@ let notaAktifId = null;
 function getData(wsId = store.activeId) {
     const ws = store.workspaces[wsId] || store.workspaces[store.activeId];
     if (!ws.infoBayar || typeof ws.infoBayar !== 'object') {
-        ws.infoBayar = { bankNama: 'BCA', bankNoRek: '1234567890', bankAtasNama: ws.namaUsaha || 'NERUNA UMKM', qrisLabel: 'QRIS NERUNA OFFICIAL', qrisGambar: '' };
+        ws.infoBayar = { bankNama: 'BCA', bankNoRek: '', bankAtasNama: ws.namaUsaha || 'NERUNA UMKM', qrisLabel: 'QRIS Toko', qrisGambar: '', qrisUrl: '', catatan: '' };
     }
-    ['keranjang', 'pesanan', 'bahan', 'produk', 'aset', 'transaksi'].forEach(k => {
+    if (ws.infoBayar.qrisGambar && !ws.infoBayar.qrisUrl) ws.infoBayar.qrisUrl = ws.infoBayar.qrisGambar;
+    if (ws.infoBayar.qrisUrl && !ws.infoBayar.qrisGambar) ws.infoBayar.qrisGambar = ws.infoBayar.qrisUrl;
+    ws.infoPembayaran = ws.infoBayar;
+    ['keranjang', 'pesanan', 'bahan', 'produk', 'aset', 'transaksi', 'kategori', 'riwayatStok'].forEach(k => {
         if (!Array.isArray(ws[k])) ws[k] = [];
     });
     return ws;
@@ -279,7 +298,7 @@ function perbaruiStatusGerbangUmkm() {
         const panel = document.getElementById('panel-auth-' + m);
         if (btn) {
             const aktif = m === modeGerbangAktif;
-            btn.className = `py-2 rounded-full text-xs font-bold ${aktif ? 'bg-[#640a0a] text-white' : 'bg-[#F7E8EA] text-[#640a0a]'}`;
+            btn.className = `py-2 rounded-xl text-xs font-bold transition ${aktif ? 'bg-brand text-white' : 'text-brand hover:bg-[#F3EAD9]'}`;
         }
         if (panel) panel.classList.toggle('hidden', m !== modeGerbangAktif);
     });
@@ -287,7 +306,7 @@ function perbaruiStatusGerbangUmkm() {
 
 function saveData(broadcast = true) {
     try { localStorage.setItem(SHARED_KEY, JSON.stringify(store)); }
-    catch { alert('Penyimpanan browser penuh.'); }
+    catch { notifNeruna('Penyimpanan browser penuh.', 'error'); }
 
     // localStorage tetap menjadi cache cepat; setelah pemilik login, perubahan
     // workspace juga dikirim ke Firestore melalui fungsi debounce dari modul Firebase.
@@ -360,7 +379,7 @@ function simpanInfoPembayaran(e) {
     data.infoBayar.bankAtasNama = (document.getElementById('bayar-bank-an')?.value || data.namaUsaha || 'NERUNA').trim();
     data.infoBayar.qrisLabel = (document.getElementById('bayar-qris-label')?.value || 'QRIS NERUNA').trim();
     saveData();
-    alert('Info pembayaran disimpan.');
+    notifNeruna('Info pembayaran disimpan.', 'success');
 }
 
 function prosesFotoQris(e) {
@@ -403,7 +422,7 @@ function tambahPengeluaranAkun(e) {
     const metode = document.getElementById('pengeluaran-metode')?.value || 'Kas (Tunai)';
     const nominal = Number(document.getElementById('pengeluaran-nominal')?.value) || 0;
     const keterangan = (document.getElementById('pengeluaran-ket')?.value || '').trim() || akun;
-    if (nominal <= 0) return alert('Nominal harus > 0.');
+    if (nominal <= 0) return notifNeruna('Nominal harus lebih dari 0.', 'error');
     const jenis = akun === 'Persediaan Bahan Baku' ? 'pembelian_bahan' : akun === 'Prive Pemilik' ? 'prive' : 'beban';
     data.transaksi.unshift({ id: Date.now(), tanggal, jenis, metode, akun, keterangan, nominal, hppTotal: 0 });
     document.getElementById('pengeluaran-nominal').value = 0;
@@ -430,16 +449,18 @@ function importData(e) {
             const cur = getData();
             store.workspaces[store.activeId] = { ...cur, ...parsed, email: cur.email, uid: cur.uid, terverifikasi: cur.terverifikasi };
             saveData();
-        } catch { alert('Format JSON tidak valid.'); }
+        } catch { notifNeruna('Format JSON tidak valid.', 'error'); }
     };
     reader.readAsText(file);
 }
 
 function resetWorkspaceAktif() {
     const cur = getData();
-    if (!confirm('Kosongkan transaksi, stok, dan menu usaha ini?')) return;
-    const fresh = buatUsahaKosong(cur.namaUsaha, cur.email, cur.uid, cur.terverifikasi);
-    fresh.infoBayar = structuredClone(cur.infoBayar);
-    store.workspaces[store.activeId] = fresh;
-    saveData();
+    konfirmasiNeruna('Kosongkan Data Usaha', 'Kosongkan transaksi, stok, dan menu usaha ini?', () => {
+        const fresh = buatUsahaKosong(cur.namaUsaha, cur.email, cur.uid, cur.terverifikasi);
+        fresh.infoBayar = structuredClone(cur.infoBayar);
+        store.workspaces[store.activeId] = fresh;
+        saveData();
+        notifNeruna('Data usaha dikosongkan.', 'info');
+    });
 }
