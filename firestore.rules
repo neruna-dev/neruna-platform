@@ -1,0 +1,89 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isOrderCustomer() {
+      return signedIn()
+        && resource.data.customerUid == request.auth.uid;
+    }
+
+    // WORKSPACE PEMILIK UMKM
+    match /workspaces/{ownerUid} {
+      allow read, create, update, delete: if isOwner(ownerUid);
+
+      match /appData/{documentId} {
+        allow read, write: if isOwner(ownerUid);
+      }
+
+      match /pesanan/{orderId} {
+        allow read: if isOwner(ownerUid) || isOrderCustomer();
+
+        allow create: if signedIn()
+          && request.resource.data.customerUid == request.auth.uid
+          && request.resource.data.umkmUid == ownerUid
+          && request.resource.data.lunas == false
+          && request.resource.data.status == 'Menunggu Verifikasi Pembayaran';
+
+        allow update, delete: if isOwner(ownerUid);
+      }
+    }
+
+    // KATALOG PUBLIK UMKM
+    match /publicStores/{slug} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      // Pemilik lama harus sama dengan pengguna yang mengubah dokumen.
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      allow delete: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // AKUN PELANGGAN
+    match /customers/{customerUid} {
+      allow read, create, update, delete: if isOwner(customerUid);
+
+      match /pesanan/{orderId} {
+        allow read: if isOwner(customerUid);
+
+        allow create: if isOwner(customerUid)
+          && request.resource.data.umkmUid is string
+          && request.resource.data.kode is string;
+
+        allow update: if (
+            isOwner(customerUid)
+            || isOwner(resource.data.umkmUid)
+          )
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              'status',
+              'lunas',
+              'confirmedAt',
+              'updatedAt'
+            ]);
+
+        allow delete: if false;
+      }
+    }
+
+    // DEFAULT DENY
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
