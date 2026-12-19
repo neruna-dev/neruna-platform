@@ -94,9 +94,11 @@ function hapusBahanBaku(bahanId) {
     const data = getData();
     const b = data.bahan.find(x => x.id === bahanId);
     if (!b) return;
-    if (!confirm(`Hapus bahan "${b.nama}"?`)) return;
-    data.bahan = data.bahan.filter(x => x.id !== bahanId);
-    saveData();
+    konfirmasiNeruna('Hapus Bahan Baku', `Hapus bahan "${b.nama}"?`, () => {
+        data.bahan = data.bahan.filter(x => x.id !== bahanId);
+        saveData();
+        notifNeruna(`Bahan "${b.nama}" dihapus.`, 'info');
+    });
 }
 
 function tambahBarisResep() {
@@ -146,7 +148,7 @@ function simpanProdukBOM() {
     const badge = document.getElementById('bom-prod-badge')?.value || '';
     const extra = Number(document.getElementById('bom-prod-extra')?.value) || 0;
     const deskripsi = document.getElementById('bom-prod-desc')?.value.trim() || '';
-    if (!nama) return alert('Isi nama menu / produk terlebih dahulu.');
+    if (!nama) return notifNeruna('Isi nama menu / produk terlebih dahulu.', 'error');
 
     let biayaBahan = 0;
     draftResep.forEach(item => {
@@ -220,11 +222,12 @@ function hapusProdukKatalog(prodId) {
     const data = getData();
     const prod = data.produk.find(p => p.id === prodId);
     if (!prod) return;
-    if (!confirm(`Hapus menu "${prod.nama}" dari katalog?`)) return;
-
-    data.produk = data.produk.filter(p => p.id !== prodId);
-    data.keranjang = data.keranjang.filter(k => k.prodId !== prodId);
-    saveData();
+    konfirmasiNeruna('Hapus Produk', `Hapus menu "${prod.nama}" dari katalog?`, () => {
+        data.produk = data.produk.filter(p => p.id !== prodId);
+        data.keranjang = data.keranjang.filter(k => k.prodId !== prodId);
+        saveData();
+        notifNeruna(`Produk "${prod.nama}" dihapus.`, 'info');
+    });
 }
 
 function produksiDariBahan(prodId) {
@@ -260,8 +263,19 @@ function produksiDariBahan(prodId) {
         prod.hppUnit = stokBaru > 0 ? Math.round((nilaiLama + totalNilaiBahanTerpakai) / stokBaru) : prod.hppUnit;
     }
     prod.stok = stokBaru;
+    if (!Array.isArray(data.riwayatStok)) data.riwayatStok = [];
+    data.riwayatStok.unshift({
+        id: Date.now(),
+        waktu: new Date().toLocaleString('id-ID'),
+        produk: prod.nama,
+        jenis: 'masuk',
+        delta: qtyProduksi,
+        stokAkhir: stokBaru,
+        keterangan: bahanCukup ? 'Produksi dari resep/BOM' : 'Penambahan stok manual'
+    });
 
     saveData();
+    notifNeruna(`Stok "${prod.nama}" bertambah +${qtyProduksi}.`, 'success');
 }
 
 function tambahAset(e) {
@@ -309,9 +323,11 @@ function editAset(asetId) {
 
 function hapusAset(asetId) {
     const data = getData();
-    if (!confirm('Hapus data aset ini?')) return;
-    data.aset = data.aset.filter(x => x.id !== asetId);
-    saveData();
+    konfirmasiNeruna('Hapus Aset', 'Hapus data aset tetap ini?', () => {
+        data.aset = data.aset.filter(x => x.id !== asetId);
+        saveData();
+        notifNeruna('Aset dihapus.', 'info');
+    });
 }
 
 function editTransaksiJurnal(trxId) {
@@ -340,9 +356,11 @@ function editTransaksiJurnal(trxId) {
 
 function hapusTransaksiJurnal(trxId) {
     const data = getData();
-    if (!confirm('Hapus catatan transaksi ini?')) return;
-    data.transaksi = data.transaksi.filter(x => x.id !== trxId);
-    saveData();
+    konfirmasiNeruna('Hapus Transaksi', 'Hapus catatan transaksi jurnal ini?', () => {
+        data.transaksi = data.transaksi.filter(x => x.id !== trxId);
+        saveData();
+        notifNeruna('Transaksi jurnal dihapus.', 'info');
+    });
 }
 
 function toggleOngkirOrder() {
