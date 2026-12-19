@@ -20,20 +20,62 @@
             --secondary: #B95B34;
             --btn-bg: #3B261D;
             --btn-text: #FFFDF8;
-            --sage: #A8BE8F;
-            --sage-soft: #E6EFDC;
-            --sage-deep: #3E5A33;
-            --butter: #F5DF98;
-            --butter-soft: #FDF5D7;
-            --lavender: #D8D4EB;
-            --lavender-soft: #F0EEF9;
-            --sky: #D5E4EC;
-            --sky-soft: #EAF2F6;
-            --blush: #F3D9D1;
-            --blush-soft: #FBEFEA;
+            --sage: #9DC48D;
+            --sage-soft: #DCEFD6;
+            --sage-deep: #2E5A36;
+            --butter: #F6D86B;
+            --butter-soft: #FDF1B8;
+            --lavender: #C9BFE8;
+            --lavender-soft: #E6E0F8;
+            --sky: #A6D7EA;
+            --sky-soft: #D9EFFA;
+            --blush: #F3B8C8;
+            --blush-soft: #FADCE4;
+            --coral: #E67148;
             --ink: #2E1E17;
             --muted: #6F5A50;
             --border: rgba(59, 38, 29, 0.13);
+        }
+
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .anim-fade-up { animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .anim-float { animation: floatSlow 5.5s ease-in-out infinite; }
+        .anim-float-delay { animation: floatSlow 6.2s ease-in-out 1.2s infinite; }
+        .anim-spin-slow { animation: spinSlow 24s linear infinite; }
+
+        .card-playful {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+        }
+        .card-playful:hover {
+            transform: translateY(-5px) rotate(-0.6deg);
+            border-color: var(--primary);
+        }
+        .tab-content:not(.hidden) {
+            animation: fadeUpIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .anim-fade-up, .anim-float, .anim-float-delay, .anim-spin-slow, .tab-content:not(.hidden) { animation: none !important; }
+            .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
         }
 
         * { box-sizing: border-box; }
@@ -280,13 +322,13 @@
         <!-- Hero Section (Editorial Pastel ala Referensi) -->
         <div id="beranda" class="relative overflow-hidden">
             <div class="max-w-6xl mx-auto px-5 md:px-8 pt-12 pb-16 md:pt-16 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div class="lg:col-span-6 space-y-6">
-                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-butter-soft border border-brand text-[11px] font-bold uppercase tracking-wider text-brand">
-                        <span class="w-2 h-2 rounded-full bg-[#B95B34]"></span>
+                <div class="lg:col-span-6 space-y-6 anim-fade-up">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FADCE4] border border-brand text-[11px] font-bold uppercase tracking-wider text-brand">
+                        <span class="w-2 h-2 rounded-full bg-[#E67148]"></span>
                         Platform Manajemen Multi-UMKM
                     </span>
                     <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.05] text-brand tracking-tight">
-                        Catat rapi,<br>katalog cantik,<br><span class="italic font-semibold text-accent">order mengalir.</span>
+                        Catat rapi,<br>katalog cantik,<br><span class="italic font-semibold text-[#E67148]">order mengalir.</span>
                     </h1>
                     <p class="text-sm sm:text-base text-muted leading-relaxed max-w-lg">
                         NERUNA menyatukan pembukuan akuntansi, katalog toko online dengan identitas tokomu sendiri, dan halaman pemesanan pelanggan dalam satu ekosistem yang ringan dan terpisah aman antar usaha.
@@ -295,7 +337,7 @@
                         <a href="#portal-masuk" onclick="bukaGerbangMode('daftar')" class="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-primary text-xs sm:text-sm font-bold">
                             Mulai Buka Toko <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
-                        <a href="#modul" class="inline-flex items-center gap-2 px-5 py-3 rounded-full btn-outline text-xs sm:text-sm font-bold">
+                        <a href="#modul" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#FDF1B8] border border-brand text-brand hover:opacity-90 text-xs sm:text-sm font-bold transition">
                             Lihat Fitur
                         </a>
                     </div>
@@ -303,40 +345,44 @@
 
                 <!-- Kolase Kartu Pastel Editorial -->
                 <div class="lg:col-span-6 relative">
+                    <!-- Stiker Berputar ala Wash House -->
+                    <div class="hidden sm:flex absolute -top-5 -right-3 z-10 w-20 h-20 rounded-full bg-[#F6D86B] border border-brand items-center justify-center text-center p-2 anim-spin-slow select-none">
+                        <span class="text-[8px] font-extrabold uppercase tracking-widest text-brand leading-tight">UMKM • RAPI • OTOMATIS</span>
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
-                        <div class="surface-card rounded-3xl p-5 bg-sage-soft/80 space-y-3">
-                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#3E5A33]">
+                        <div class="surface-card card-playful anim-float rounded-3xl p-5 bg-[#DCEFD6] space-y-3">
+                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#2E5A36]">
                                 <i data-lucide="book-open-check" class="w-5 h-5"></i>
                             </div>
                             <h3 class="font-display font-bold text-lg text-brand leading-snug">Akuntansi Nyata</h3>
                             <p class="text-xs text-muted leading-relaxed">Daftar akun fleksibel, jurnal umum, buku besar, neraca saldo &amp; 7 laporan keuangan.</p>
-                            <div class="pt-1 flex items-center gap-2 text-[11px] font-bold text-[#3E5A33]">
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-brand">Otomatis</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-brand">Konsisten</span>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-bold text-[#2E5A36]">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/90 border border-brand">Otomatis</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/90 border border-brand">Konsisten</span>
                             </div>
                         </div>
 
-                        <div class="surface-card rounded-3xl p-5 bg-blush-soft space-y-3 mt-6">
-                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-accent">
+                        <div class="surface-card card-playful anim-float-delay rounded-3xl p-5 bg-[#FADCE4] space-y-3 mt-6">
+                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#B94662]">
                                 <i data-lucide="store" class="w-5 h-5"></i>
                             </div>
                             <h3 class="font-display font-bold text-lg text-brand leading-snug">Katalog Unik</h3>
                             <p class="text-xs text-muted leading-relaxed">Setiap UMKM punya warna, logo, banner &amp; URL sendiri tanpa saling bercampur.</p>
-                            <div class="pt-1 flex items-center gap-2 text-[11px] font-bold text-accent">
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-brand">Custom Tema</span>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-bold text-[#B94662]">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/90 border border-brand">Custom Tema</span>
                             </div>
                         </div>
 
-                        <div class="surface-card rounded-3xl p-5 bg-butter-soft space-y-3 -mt-2">
-                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-brand">
+                        <div class="surface-card card-playful anim-float-delay rounded-3xl p-5 bg-[#FDF1B8] space-y-3 -mt-2">
+                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#9A5B13]">
                                 <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                             </div>
                             <h3 class="font-display font-bold text-lg text-brand leading-snug">Order Terintegrasi</h3>
                             <p class="text-xs text-muted leading-relaxed">Keranjang, QRIS, transfer bank, bukti bayar &amp; hitung ongkir berdasarkan jarak peta.</p>
                         </div>
 
-                        <div class="surface-card rounded-3xl p-5 bg-lavender-soft space-y-3 mt-4">
-                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#4F4A7C]">
+                        <div class="surface-card card-playful anim-float rounded-3xl p-5 bg-[#D9EFFA] space-y-3 mt-4">
+                            <div class="w-10 h-10 rounded-2xl bg-[#FFFDF8] border border-brand flex items-center justify-center text-[#245A73]">
                                 <i data-lucide="shield-check" class="w-5 h-5"></i>
                             </div>
                             <h3 class="font-display font-bold text-lg text-brand leading-snug">Satu Akun Pelanggan</h3>
@@ -376,7 +422,7 @@
 
         <!-- 3 Integrated Modules Section -->
         <div id="modul" class="bg-[#FFFDF8] border-b border-brand">
-            <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 space-y-10">
+            <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 space-y-10 reveal">
                 <div class="flex flex-wrap justify-between items-end gap-4">
                     <div class="space-y-2 max-w-xl">
                         <p class="text-[11px] uppercase tracking-widest font-bold text-accent">Ekosistem Terpadu</p>
@@ -386,9 +432,9 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <article class="rounded-3xl p-6 bg-sage-soft/75 border border-brand flex flex-col justify-between gap-5">
+                    <article class="card-playful rounded-3xl p-6 bg-[#DCEFD6] border border-brand flex flex-col justify-between gap-5">
                         <div class="space-y-3">
-                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-[#3E5A33]">01 • Pencatatan</span>
+                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-[#2E5A36]">01 • Pencatatan</span>
                             <h3 class="font-display font-bold text-2xl text-brand">Dashboard &amp; Akuntansi</h3>
                             <p class="text-xs sm:text-sm text-muted leading-relaxed">Kelola penjualan, pelanggan, bahan baku, resep/BOM, stok, aset tetap, daftar akun, jurnal umum, buku besar, neraca saldo, hingga laporan keuangan.</p>
                         </div>
@@ -397,9 +443,9 @@
                         </a>
                     </article>
 
-                    <article class="rounded-3xl p-6 bg-butter-soft border border-brand flex flex-col justify-between gap-5">
+                    <article class="card-playful rounded-3xl p-6 bg-[#FDF1B8] border border-brand flex flex-col justify-between gap-5">
                         <div class="space-y-3">
-                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-brand">02 • Katalog UMKM</span>
+                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-[#9A5B13]">02 • Katalog UMKM</span>
                             <h3 class="font-display font-bold text-2xl text-brand">Etalase Brand Sendiri</h3>
                             <p class="text-xs sm:text-sm text-muted leading-relaxed">Tampilkan produk dengan foto besar, stok sinkron, banner &amp; palet warna toko yang dapat diubah langsung dari pengaturan tampilan.</p>
                         </div>
@@ -408,9 +454,9 @@
                         </a>
                     </article>
 
-                    <article class="rounded-3xl p-6 bg-sky-soft border border-brand flex flex-col justify-between gap-5">
+                    <article class="card-playful rounded-3xl p-6 bg-[#FADCE4] border border-brand flex flex-col justify-between gap-5">
                         <div class="space-y-3">
-                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-[#274B5E]">03 • Pemesanan</span>
+                            <span class="inline-block px-3 py-1 rounded-full bg-[#FFFDF8] border border-brand text-[11px] font-bold text-[#B94662]">03 • Pemesanan</span>
                             <h3 class="font-display font-bold text-2xl text-brand">Checkout &amp; Pelanggan</h3>
                             <p class="text-xs sm:text-sm text-muted leading-relaxed">Pembeli bebas melihat katalog tanpa login, lalu memesan dengan keranjang, QRIS/transfer, unggah bukti bayar, serta lacak status pesanan lintas UMKM.</p>
                         </div>
@@ -423,8 +469,8 @@
         </div>
 
         <!-- How It Works Split Band -->
-        <div id="alur" class="bg-[#F3EAD9] border-b border-brand">
-            <div class="max-w-6xl mx-auto px-5 md:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div id="alur" class="bg-[#D9EFFA]/65 border-b border-brand">
+            <div class="max-w-6xl mx-auto px-5 md:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center reveal">
                 <div class="lg:col-span-4 space-y-2">
                     <p class="text-[11px] uppercase tracking-widest font-bold text-accent">Alur Penggunaan</p>
                     <h2 class="font-display font-bold text-3xl text-brand leading-tight">Mulai rapi dalam tiga langkah sederhana.</h2>
@@ -617,7 +663,8 @@
             </div>
         </footer>
     </section>
-        <!-- ============================================================
+
+    <!-- ============================================================
          B. DASHBOARD PELANGGAN (SETELAH LOGIN SEBAGAI PELANGGAN)
             Satu akun bisa transaksi lintas banyak UMKM
     ============================================================ -->
@@ -1120,7 +1167,8 @@
                     </div>
                 </div>
             </section>
-                        <!-- ============ TAB: MANAJEMEN PRODUK ============ -->
+
+            <!-- ============ TAB: MANAJEMEN PRODUK ============ -->
             <section id="tab-produk" class="tab-content hidden space-y-6 text-xs">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <form onsubmit="tambahProdukCepat(event)" class="lg:col-span-4 surface-card rounded-3xl p-5 space-y-3 h-fit">
@@ -1722,7 +1770,8 @@
                     </div>
                 </div>
             </section>
-                        <!-- ============ PENGATURAN: PROFIL USAHA ============ -->
+
+            <!-- ============ PENGATURAN: PROFIL USAHA ============ -->
             <section id="tab-set-profil" class="tab-content hidden space-y-6 text-xs">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <form onsubmit="simpanProfilUsahaHandler(event)" class="lg:col-span-7 surface-card rounded-3xl p-6 space-y-4">
@@ -2240,8 +2289,27 @@
         window.catatModalAwal = function () {
             if (typeof window.bukaModalSetoranModal === 'function') window.bukaModalSetoranModal();
         };
+
+        // Scroll reveal observer
+        (function initScrollReveal() {
+            const els = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                els.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            els.forEach(el => obs.observe(el));
+        })();
     </script>
-        <!-- Modul Utama Firebase + Cloudinary + Multi-UMKM + Tema + Peta + Akuntansi -->
+
+    <!-- Modul Utama Firebase + Cloudinary + Multi-UMKM + Tema + Peta + Akuntansi -->
     <script type="module">
         import {
             auth,
@@ -2848,7 +2916,8 @@
                 `;
             }).join("");
         };
-                // ============ RENDER PENJUALAN & PELANGGAN ============
+
+        // ============ RENDER PENJUALAN & PELANGGAN ============
         window.renderPenjualanTab = function () {
             const tbody = document.getElementById("tabel-daftar-penjualan");
             if (!tbody || typeof getData !== "function") return;
@@ -3407,7 +3476,8 @@
                 }
             }
         };
-                // ============ PENGATURAN PROFIL, TAMPILAN, PEMBAYARAN, ONGKIR, AKUN ============
+
+        // ============ PENGATURAN PROFIL, TAMPILAN, PEMBAYARAN, ONGKIR, AKUN ============
         function isiFormPengaturan() {
             if (typeof getData !== "function") return;
             const data = pastikanStrukturWorkspace(getData());
